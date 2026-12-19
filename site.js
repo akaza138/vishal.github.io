@@ -147,12 +147,49 @@
   };
   if (document.readyState === 'complete') toHash(); else addEventListener('load', () => setTimeout(toHash));
 
-  // Contact form opens the visitor's email app with the message filled in
-  document.querySelectorAll('[data-contact]').forEach(f => f.addEventListener('submit', e => {
-    e.preventDefault();
-    const v = new FormData(f), name = v.get('name');
-    const subject = 'Portfolio message' + (name ? ' from ' + name : '');
-    const body = v.get('message') + '\n\n' + (name ? name + '\n' : '') + v.get('email');
-    location.href = 'mailto:vishal632005@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-  }));
+  // Contact form sends from the page through Web3Forms, which emails the message on.
+  // The access key is public by design: it only allows sending to the inbox it was made for
+  const INBOX = 'vishal632005@gmail.com', KEY = '820a17c0-5c81-4f8a-9689-9f4e3d220f3e';
+  document.querySelectorAll('[data-contact]').forEach(f => {
+    const btn = f.querySelector('button[type="submit"]'), label = btn.textContent;
+    const note = document.createElement('p');
+    note.setAttribute('role', 'status');
+    note.style.cssText = 'margin:0;font-size:14px;line-height:1.5;color:#5C4636';
+    note.hidden = true; f.append(note);
+    const trap = document.createElement('input'); // hidden field that only bots fill in
+    Object.assign(trap, { type: 'text', name: 'website2', tabIndex: -1, autocomplete: 'off' });
+    trap.style.display = 'none'; trap.setAttribute('aria-hidden', 'true'); f.append(trap);
+    const say = (...parts) => { note.replaceChildren(...parts); note.hidden = !parts.length; };
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      const data = new FormData(f), v = Object.fromEntries(data);
+      if (v.website2) return;
+      data.delete('website2');
+      btn.disabled = true; btn.textContent = 'Sending…'; say();
+      data.set('access_key', KEY);
+      data.set('subject', 'Portfolio message' + (v.name ? ' from ' + v.name : ''));
+      data.set('from_name', 'Portfolio website');
+      const slow = setTimeout(() => say('Still sending. This can take up to 30 seconds.'), 6000);
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: data, // plain form data needs no separate permission request
+          signal: AbortSignal.timeout(30000)
+        });
+        const out = await res.json();
+        if (!res.ok || String(out.success) !== 'true') throw new Error(out.message || res.status);
+        f.reset(); say('Message sent. Thanks, I’ll get back to you.');
+      } catch (err) {
+        console.warn('Contact form:', err.message);
+        const mail = document.createElement('a');
+        mail.href = `mailto:${INBOX}?subject=${encodeURIComponent('Portfolio message')}&body=${encodeURIComponent(v.message)}`;
+        mail.textContent = 'Email me instead';
+        say(err.name === 'TimeoutError'
+          ? 'This is taking too long, so it may not have sent. Your message is still here. '
+          : 'That didn’t send. Your message is still here. ', mail, '.');
+      } finally { clearTimeout(slow); btn.disabled = false; btn.textContent = label; }
+    });
+  });
 })();
