@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYNC AI — Case study | Vishal R</title>
+<meta name="description" content="Turning spoken words into Indian Sign Language, signed by a 3D avatar in the browser.">
+<meta property="og:title" content="SYNC AI — Case study | Vishal R">
+<meta property="og:description" content="Turning spoken words into Indian Sign Language, signed by a 3D avatar in the browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='1' y='1' width='32' height='32' rx='8' fill='%23fff' stroke='%23C2410C' stroke-width='2'/%3E%3Ctext x='17' y='22' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='14' fill='%23C2410C'%3EVR%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/space-grotesk.woff2) format('woff2')}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#FFFFFF}
+a{color:#C2410C;text-decoration:none}a:hover{color:#9A3412}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #C2410C;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.lbl{font-family:Inter,sans-serif;font-size:13px;color:#806A5B}
+.chip{font-family:'JetBrains Mono',monospace;font-size:12px;color:#4A3628;border:1px solid #DDD0C5;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 15px Inter,sans-serif;box-sizing:border-box}
+.in{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.p{margin:0;font-size:18px;line-height:1.7;color:#5C4636}
+.h2{margin:0;font:600 36px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.node{border:1px solid #DDD0C5;border-radius:14px;padding:18px;background:#FBF8F5;display:flex;flex-direction:column;gap:8px;flex:1 1 150px}
+.grid{background-image:linear-gradient(#2A1B120a 1px,transparent 1px),linear-gradient(90deg,#2A1B120a 1px,transparent 1px);background-size:64px 64px}
+@media (max-width:767px){.in{padding-left:20px;padding-right:20px}.cs-h1{font-size:72px!important}.cs-avatar{height:auto!important;width:80%;max-width:340px}.cs-next{font-size:34px!important}}
+</style>
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div style="background: #FFFFFF; color: #2A1B12; font-family: Inter, sans-serif; background-image: radial-gradient(#2A1B120f 1px, transparent 1px); background-size: 3px 3px">
+
+<nav style="position: sticky; top: 0; z-index: 10; background: #FFFFFFd9; backdrop-filter: blur(12px); border-bottom: 1px solid #EFE7E0">
+<div class="in" style="height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<a href="index.html" class="lbl" style="color: #2A1B12">← All work</a>
+<span class="lbl">Case study 1 of 2</span>
+<a href="Vishal-R-Resume.pdf" class="btn" style="min-height: 40px; padding: 0 16px; border: 1px solid #C2410C; color: #C2410C; font-size: 13px">Resume</a>
+</div>
+</nav>
+
+<header class="in" style="padding-top: 96px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 28px">
+<h1 class="cs-h1" style="margin: 0; font: 700 112px/0.95 'Space Grotesk', sans-serif; letter-spacing: -0.045em">SYNC AI</h1>
+<p style="margin: 0; max-width: 720px; font-size: 26px; line-height: 1.4; color: #5C4636">Turning spoken words into Indian Sign Language, signed live by a 3D avatar in the browser.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; padding-top: 28px; border-top: 1px solid #E7DCD3">
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Role</span><span>Solo build: design, frontend, AI</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Timeline</span><span>May – Jun 2026</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Stack</span><span>Next.js, Three.js, R3F, Claude API</span></div>
+<div style="display: flex; gap: 10px; align-items: end; flex-wrap: wrap"><a href="https://github.com/akaza138" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a></div>
+</div>
+</header>
+
+<section class="in" style="padding-bottom: 112px">
+<div class="grid" style="position: relative; height: 640px; border: 1px solid #E7DCD3; border-radius: 24px; background-color: #FBF8F5; overflow: hidden">
+<div style="position: absolute; left: 50%; top: 50%; width: 640px; height: 640px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #C2410C24 0%, #C2410C00 65%)"></div>
+<svg class="cs-avatar" viewBox="70 110 260 275" style="position: absolute; left: 50%; top: 46%; height: 70%; transform: translate(-50%, -50%)" role="img" aria-label="Illustrated avatar signing with both hands raised while pose tracking marks its joints">
+<ellipse cx="200" cy="374" rx="120" ry="7" fill="#2A1B12" fill-opacity="0.08"></ellipse>
+<path d="M112 380 C112 318 140 282 200 280 C260 282 288 318 288 380 Z" fill="#C2410C"></path>
+<path d="M142 298 L98 262" stroke="#C2410C" stroke-width="28" stroke-linecap="round"></path>
+<path d="M258 298 L306 270" stroke="#C2410C" stroke-width="28" stroke-linecap="round"></path>
+<rect x="186" y="246" width="28" height="40" rx="10" fill="#A86F4C"></rect>
+<path d="M182 282 L200 304 L218 282" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3" fill="none" stroke-linejoin="round"></path>
+<circle cx="157" cy="212" r="9" fill="#A86F4C"></circle><circle cx="243" cy="212" r="9" fill="#A86F4C"></circle>
+<ellipse cx="200" cy="206" rx="44" ry="50" fill="#C68B64"></ellipse>
+<g fill="#2A1B12"><path d="M154 204 C148 152 184 138 205 140 C238 140 254 164 247 204 C240 184 228 174 214 172 C196 178 176 174 160 188 Z"></path><circle cx="164" cy="166" r="11"></circle><circle cx="181" cy="151" r="12"></circle><circle cx="202" cy="145" r="12"></circle><circle cx="223" cy="150" r="12"></circle><circle cx="239" cy="165" r="11"></circle><circle cx="156" cy="184" r="8"></circle><circle cx="246" cy="184" r="8"></circle></g>
+<circle cx="184" cy="214" r="4" fill="#2A1B12"></circle><circle cx="216" cy="214" r="4" fill="#2A1B12"></circle>
+<path d="M176 202 L190 200 M210 200 L224 202" stroke="#2A1B12" stroke-width="3" stroke-linecap="round"></path>
+<path d="M188 236 Q200 245 212 236" stroke="#2A1B12" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<path d="M98 262 L118 194" stroke="#C68B64" stroke-width="22" stroke-linecap="round"></path>
+<path d="M306 270 L276 212" stroke="#C68B64" stroke-width="22" stroke-linecap="round"></path>
+<g stroke="#C68B64" stroke-width="7" stroke-linecap="round"><path d="M108 168 L104 146"></path><path d="M116 162 L114 138"></path><path d="M124 162 L126 138"></path><path d="M132 168 L136 148"></path><path d="M134 184 L148 174"></path><path d="M266 188 L262 160"></path></g>
+<ellipse cx="120" cy="178" rx="16" ry="19" fill="#C68B64"></ellipse>
+<circle cx="271" cy="200" r="15" fill="#C68B64"></circle>
+<g stroke="#2A1B12" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4" fill="none"><path d="M200 222 L200 282"></path><path d="M142 298 L258 298"></path><path d="M142 298 L98 262 L118 192"></path><path d="M258 298 L306 270 L276 210"></path></g>
+<g fill="#FFFFFF" stroke="#C2410C" stroke-width="2"><circle cx="200" cy="222" r="4"></circle><circle cx="142" cy="298" r="4"></circle><circle cx="258" cy="298" r="4"></circle><circle cx="98" cy="262" r="4"></circle><circle cx="306" cy="270" r="4"></circle><circle cx="118" cy="192" r="4"></circle><circle cx="276" cy="210" r="4"></circle></g>
+<g stroke="#C2410C" stroke-width="1.5" stroke-dasharray="3 3" fill="none"><rect x="94" y="128" width="58" height="76" rx="10"></rect><rect x="248" y="148" width="46" height="70" rx="10"></rect></g>
+<g fill="#C2410C" font-family="JetBrains Mono, monospace" font-size="10"><text x="94" y="122">right hand</text><text x="248" y="142">left hand</text></g>
+</svg>
+<span class="lbl" style="position: absolute; left: 24px; top: 22px; color: #C2410C">Illustrated preview. Drag to rotate.</span>
+<div style="position: absolute; left: 24px; bottom: 24px; right: 24px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 18px; border: 1px solid #DDD0C5; border-radius: 14px; background: #FFFFFFe6"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2410C"></span><span style="font-size: 15px">Sample: “Good morning, how are you?”</span></div>
+<div style="display: flex; gap: 8px"><button type="button" aria-label="Replay" style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #D4C4B7; background: transparent; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B12" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"></path></svg></button></div>
+</div>
+</div>
+</section>
+
+<section class="in" style="padding-bottom: 112px; display: flex; flex-wrap: wrap; gap: 48px 80px">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px"><h2 class="h2">Spoken conversations leave Deaf signers out.</h2></div>
+<div style="flex: 2 1 480px; display: flex; flex-direction: column; gap: 20px">
+<p class="p">Captions help, but for many Deaf people sign language is the first language, not written English. SYNC AI takes ordinary speech and returns Indian Sign Language, performed by an avatar anyone can watch in a browser tab.</p>
+</div>
+</section>
+
+<section style="border-top: 1px solid #EFE7E0; border-bottom: 1px solid #EFE7E0; padding-top: 112px; padding-bottom: 112px">
+<div class="in" style="display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 12px"><h2 class="h2">Five stages, all in the browser except one API call.</h2></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch">
+<div class="node"><span class="lbl">01 Input</span><span style="font: 600 20px 'Space Grotesk', sans-serif">Speech capture</span><span style="font-size: 14px; color: #7A6354">mic stream in the browser</span></div>
+<div class="node"><span class="lbl">02 Text</span><span style="font: 600 20px 'Space Grotesk', sans-serif">Transcript</span><span style="font-size: 14px; color: #7A6354">speech becomes text</span></div>
+<div class="node" style="border-color: #F2B48C; background: #C2410C0d"><span class="lbl" style="color: #C2410C">03 Language</span><span style="font: 600 20px 'Space Grotesk', sans-serif">Claude API</span><span style="font-size: 14px; color: #7A6354">English → ISL sign order</span></div>
+<div class="node"><span class="lbl">04 Motion</span><span style="font: 600 20px 'Space Grotesk', sans-serif">Sign sequence</span><span style="font-size: 14px; color: #7A6354">signs mapped to poses</span></div>
+<div class="node"><span class="lbl">05 Render</span><span style="font: 600 20px 'Space Grotesk', sans-serif">R3F avatar</span><span style="font-size: 14px; color: #7A6354">Three.js scene, 60 fps target</span></div>
+</div>
+</div>
+</section>
+
+<section class="in" style="padding-top: 112px; padding-bottom: 112px; display: flex; flex-wrap: wrap; gap: 48px 80px">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px"><h2 class="h2">What I chose, and why.</h2></div>
+<div style="flex: 2 1 480px; display: flex; flex-direction: column">
+<div style="display: flex; gap: 24px; padding: 24px 0; border-top: 1px solid #E7DCD3"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: #C2410C"></span><div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font: 600 21px 'Space Grotesk', sans-serif">An LLM for the language step, not a trained model</h3><p class="p" style="font-size: 16px">Claude reorders English into sign order, so the project needed no custom CNN or LSTM training to get started.</p></div></div>
+<div style="display: flex; gap: 24px; padding: 24px 0; border-top: 1px solid #E7DCD3; border-bottom: 1px solid #E7DCD3"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: #C2410C"></span><div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font: 600 21px 'Space Grotesk', sans-serif">React Three Fiber for the avatar</h3><p class="p" style="font-size: 16px">The 3D scene lives inside the Next.js component tree, so UI state and animation share one model.</p></div></div>
+</div>
+</section>
+
+
+<a href="index.html#work" class="grid" style="display: block; border-top: 1px solid #EFE7E0; color: #2A1B12">
+<div class="in" style="padding-top: 80px; padding-bottom: 80px; display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 14px"><span class="lbl">Next case study</span><span class="cs-next" style="font: 600 56px/1.02 'Space Grotesk', sans-serif; letter-spacing: -0.035em; max-width: 760px">Production RAG &amp; Document Intelligence Engine</span></div>
+<span class="cs-next" style="font: 600 56px 'Space Grotesk', sans-serif; color: #C2410C" aria-hidden="true">→</span>
+</div>
+</a>
+</div>
+<script src="motion.js"></script>
+</body>
+</html>
