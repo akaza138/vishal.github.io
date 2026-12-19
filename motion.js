@@ -19,8 +19,8 @@
       }, { rootMargin: '0px 0px -8% 0px' });
     });
     // Metrics count up from zero
-    all('span').filter(s => !s.children.length && ['−40%', '54', '7.93'].includes(s.textContent.trim())).forEach(el => {
-      const end = el.textContent, num = parseFloat(end.replace(/[^\d.]/g, '')), dp = end.includes('.') ? 2 : 0;
+    all('span').filter(s => !s.children.length && ['−40%', '54', '7.93', '9.7%', '~170 MB', '22'].includes(s.textContent.trim())).forEach(el => {
+      const end = el.textContent, num = parseFloat(end.replace(/[^\d.]/g, '')), dp = (end.match(/\.(\d+)/)?.[1] || '').length;
       const show = v => { el.textContent = end.replace(/[\d.]+/, v.toFixed(dp)); };
       onView(el, seen => {
         if (!seen) return;
@@ -52,8 +52,8 @@
     box.addEventListener('click', play);
   };
   const leaf = (text, root = document) => all('span', root).filter(s => !s.children.length && s.textContent.trim() === text);
-  leaf('Ingest').forEach(s => { const b = s.parentElement.parentElement; flow(b, [...b.children]); });
-  leaf('Ingest → Chunk → Embed').forEach(s => { const b = s.parentElement.parentElement; flow(b, [...b.children], true); });
+  leaf('Draw').filter(s => s.closest('#desk')).forEach(s => { const b = s.parentElement.parentElement; flow(b, [...b.children]); });
+  leaf('Draw → Prepare → Input').forEach(s => { const b = s.parentElement.parentElement; flow(b, [...b.children], true); });
   leaf('Speech').forEach(s => { const b = s.parentElement; flow(b, all('.chip', b)); });
   const node = document.querySelector('.node'); if (node) flow(node.parentElement, all('.node'));
 
@@ -138,4 +138,50 @@
     const drop = () => { from = null; toYaw = toPitch = 0; scene.classList.remove('drag'); };
     scene.addEventListener('pointerup', drop); scene.addEventListener('pointercancel', drop);
   });
+
+  // Emmi: a drawn character feeds a small network, layer by layer
+  const net = document.querySelector('[data-net]');
+  if (net) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const add = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text) e.textContent = text; net.appendChild(e); return e; };
+    const GLYPHS = [
+      ['7', ['.........', '.#######.', '.#######.', '......##.', '.....##..', '....##...', '....##...', '...##....', '...##....', '.........']],
+      ['A', ['.........', '...###...', '..##.##..', '..##.##..', '.##...##.', '.#######.', '.#######.', '.##...##.', '.##...##.', '.........']],
+      ['+', ['.........', '....#....', '....#....', '....#....', '.#######.', '.#######.', '....#....', '....#....', '....#....', '.........']],
+      ['3', ['.........', '.######..', '......##.', '......##.', '..#####..', '......##.', '......##.', '......##.', '.######..', '.........']]
+    ];
+    const OUT = ['3', '7', 'A', 'k', '+'], S = 20, X = 40, Y = 90;
+    const cells = GLYPHS[0][1].flatMap((r, y) => [...r].map((_, x) => add('rect', { x: X + x * S + 1, y: Y + y * S + 1, width: S - 2, height: S - 2, rx: 3 })));
+    const hid = Array.from({ length: 9 }, (_, i) => [390, 62 + i * 32]), out = OUT.map((_, i) => [590, 78 + i * 56]);
+    const wires = (a, b) => a.map((p, i) => b.map((q, k) => ({ i, k, el: add('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: '#C2410C' }) }))).flat();
+    const src = Array.from({ length: 6 }, (_, i) => [X + 9 * S + 4, Y + 15 + i * 34]);
+    const W1 = wires(src, hid), W2 = wires(hid, out);
+    const H = hid.map(p => add('circle', { cx: p[0], cy: p[1], r: 10, stroke: '#C2410C' }));
+    const O = out.map(p => add('circle', { cx: p[0], cy: p[1], r: 20, stroke: '#C2410C' }));
+    const T = out.map((p, i) => add('text', { x: p[0], y: p[1] + 6, 'text-anchor': 'middle', 'font-family': "'Space Grotesk', sans-serif", 'font-weight': 600, 'font-size': 18 }, OUT[i]));
+    [['784 pixels', X + 90], ['192 hidden', 390], ['60 outputs', 590]].forEach(([s, x]) => add('text', { x, y: 372, 'text-anchor': 'middle', fill: '#C2410C', 'font-family': "'JetBrains Mono', monospace", 'font-size': 13 }, s));
+    const clamp = v => Math.min(1, Math.max(0, v));
+    const paint = (g, t) => { // t in ms: ink, then hidden layer, then outputs
+      const [ch, rows] = GLYPHS[g], ink = rows.join(''), total = [...ink].filter(c => c === '#').length;
+      let n = 0;
+      cells.forEach((c, i) => { const on = ink[i] === '#' && n++ / total < t / 1100; c.setAttribute('fill', on ? '#C2410C' : '#2A1B12'); c.setAttribute('fill-opacity', on ? 1 : 0.06); });
+      const h = hid.map((_, i) => clamp((t - 1200 - i * 60) / 400) * (0.15 + 0.85 * ((i * 5 + g * 7) % 9) / 8));
+      const o = OUT.map((c, i) => clamp((t - 2200) / 500) * (c === ch ? 1 : 0.06 + 0.03 * ((i + g) % 4)));
+      W1.forEach(w => w.el.setAttribute('stroke-opacity', 0.05 + 0.3 * h[w.k] * ((w.i + w.k) % 3 ? 0.4 : 1)));
+      W2.forEach(w => w.el.setAttribute('stroke-opacity', 0.05 + 0.5 * h[w.i] * o[w.k]));
+      H.forEach((e, i) => e.setAttribute('fill', `rgb(${[255 - 61 * h[i], 255 - 190 * h[i], 255 - 243 * h[i]].map(Math.round)})`));
+      O.forEach((e, i) => e.setAttribute('fill', `rgb(${[255 - 61 * o[i], 255 - 190 * o[i], 255 - 243 * o[i]].map(Math.round)})`));
+      T.forEach((e, i) => e.setAttribute('fill', o[i] > 0.5 ? '#FFFFFF' : '#2A1B12'));
+    };
+    paint(0, 1e5);
+    if (!still) {
+      let raf = 0, t0 = 0;
+      const tick = t => { if (!t0) t0 = t; const e = t - t0; paint(Math.floor(e / 4400) % GLYPHS.length, e % 4400); raf = requestAnimationFrame(tick); };
+      new IntersectionObserver(es => {
+        const on = es[es.length - 1].isIntersecting;
+        if (on && !raf) { t0 = 0; raf = requestAnimationFrame(tick); }
+        if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      }).observe(net);
+    }
+  }
 })();

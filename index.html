@@ -199,23 +199,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <article class="card" style="padding: 44px; display: flex; flex-direction: column; gap: 32px">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px 56px">
 <div style="display: flex; flex-direction: column; gap: 18px">
-<h3 style="margin: 0; font: 600 40px/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Production RAG &amp; Document Intelligence Engine</h3>
+<h3 style="margin: 0; font: 600 40px/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Emmi: Live Handwriting Recognition</h3>
 </div>
 <div style="display: flex; flex-direction: column; gap: 20px">
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #5C4636">Hybrid retrieval that blends dense vectors with BM25 keyword search, then reranks before the model answers. Served by FastAPI and shipped in Docker.</p>
-<div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip">pgvector</span><span class="chip">ChromaDB</span><span class="chip">BM25</span><span class="chip">FastAPI</span><span class="chip">Docker</span></div>
-<div style="display: flex; gap: 12px; flex-wrap: wrap"><a href="https://github.com/akaza138" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a></div>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #5C4636">Draw a digit, letter or math symbol and watch the neural network recognise it, neuron by neuron. Or upload a photo of handwritten notes and Emmi reads them. The network is written from scratch in NumPy.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip">PyTorch</span><span class="chip">NumPy</span><span class="chip">ONNX Runtime</span><span class="chip">FastAPI</span><span class="chip">JavaScript / SVG</span></div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><a href="emmi.html" class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Live demo ↗</a></div>
 </div>
 </div>
 <div style="border: 1px solid #E7DCD3; border-radius: 16px; padding: 28px; background: #FBF8F5">
-<div class="lbl" style="font-size: 11px; margin-bottom: 20px">How a question gets answered</div>
+<div class="lbl" style="font-size: 11px; margin-bottom: 20px">How a drawing gets recognised</div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px">
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">01</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Ingest</span><span style="font-size: 13px; color: #7A6354">parse &amp; clean docs</span></div>
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">02</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Chunk</span><span style="font-size: 13px; color: #7A6354">split into passages</span></div>
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">03</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Embed</span><span style="font-size: 13px; color: #7A6354">pgvector, ChromaDB</span></div>
-<div style="border: 1px solid #F2B48C; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: #C2410C0d"><span class="lbl" style="font-size: 11px; color: #C2410C">04</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Retrieve</span><span style="font-size: 13px; color: #7A6354">dense + BM25 hybrid</span></div>
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">05</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Rerank</span><span style="font-size: 13px; color: #7A6354">reorder top results</span></div>
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">06</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Answer</span><span style="font-size: 13px; color: #7A6354">grounded LLM reply</span></div>
+<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">01</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Draw</span><span style="font-size: 13px; color: #7A6354">digit, letter or symbol</span></div>
+<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">02</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Prepare</span><span style="font-size: 13px; color: #7A6354">match the training data</span></div>
+<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">03</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Input</span><span style="font-size: 13px; color: #7A6354">784 pixels</span></div>
+<div style="border: 1px solid #F2B48C; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: #C2410C0d"><span class="lbl" style="font-size: 11px; color: #C2410C">04</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Hidden</span><span style="font-size: 13px; color: #7A6354">192 neurons light up</span></div>
+<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">05</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Output</span><span style="font-size: 13px; color: #7A6354">60 possible characters</span></div>
+<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">06</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Result</span><span style="font-size: 13px; color: #7A6354">shown as you write</span></div>
 </div>
 <div style="height: 1px; margin-top: 20px; background: linear-gradient(90deg, #DDD0C5, #C2410C 60%, #DDD0C5)"></div>
 </div>
@@ -368,15 +368,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 </div>
 </article>
 <article class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
-<h3 style="margin: 0; font: 600 24px/1.15 'Space Grotesk', sans-serif">Production RAG &amp; Document Intelligence Engine</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5C4636">Hybrid dense + BM25 retrieval with reranking, served by FastAPI.</p>
+<h3 style="margin: 0; font: 600 24px/1.15 'Space Grotesk', sans-serif">Emmi: Live Handwriting Recognition</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5C4636">Draw a character and watch the neural network recognise it, neuron by neuron. Or upload a photo of your notes.</p>
 <div style="display: flex; flex-direction: column; gap: 0; border: 1px solid #E7DCD3; border-radius: 12px; overflow: hidden">
-<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #E7DCD3"><span style="font: 600 14px 'Space Grotesk', sans-serif">Ingest → Chunk → Embed</span><span class="lbl">01–03</span></div>
-<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #E7DCD3; background: #C2410C0d"><span style="font: 600 14px 'Space Grotesk', sans-serif; color: #C2410C">Retrieve: dense + BM25</span><span class="lbl">04</span></div>
-<div style="display: flex; justify-content: space-between; padding: 10px 14px"><span style="font: 600 14px 'Space Grotesk', sans-serif">Rerank → Answer</span><span class="lbl">05–06</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #E7DCD3"><span style="font: 600 14px 'Space Grotesk', sans-serif">Draw → Prepare → Input</span><span class="lbl">01–03</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #E7DCD3; background: #C2410C0d"><span style="font: 600 14px 'Space Grotesk', sans-serif; color: #C2410C">Hidden: 192 neurons</span><span class="lbl">04</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 14px"><span style="font: 600 14px 'Space Grotesk', sans-serif">Output → Result</span><span class="lbl">05–06</span></div>
 </div>
-<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">pgvector</span><span class="chip">ChromaDB</span><span class="chip">FastAPI</span><span class="chip">Docker</span></div>
-<a href="https://github.com/akaza138" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">PyTorch</span><span class="chip">NumPy</span><span class="chip">ONNX</span><span class="chip">FastAPI</span></div>
+<a href="emmi.html" class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Demo ↗</a></div>
 </article>
 </section>
 
