@@ -8,6 +8,16 @@ page is idle (see the small loader at the bottom of `index.html`).
 | --- | --- |
 | `seasons.config.js` | Dates, particle counts, sizes, colours and on/off flag per season. Edit this one. |
 | `seasons.js` | The canvas effect, snow caps and nav toggle. No need to touch it for date changes. |
+| `seasons.css` | Styles for the canvas, caps and toggle. Linked from every page. |
+
+## Pages
+
+- `index.html`: the effect covers the hero (desktop `#top`, mobile `#m-top`).
+- `emmi.html`, `sync-ai.html`: `<body data-season-target="viewport">` puts one fixed canvas over the
+  whole window, under the sticky nav, so it follows you down the page.
+- To add it to a new page: link `seasons.css` in the head, copy the loader `<script>` from the bottom
+  of any page, add the toggle `<button data-fx-toggle ...>` to its nav, and set
+  `data-season-target="viewport"` on `<body>` unless the page has a `#top` hero.
 
 ## Change season dates or turn one off
 
@@ -19,11 +29,11 @@ Open `seasons.config.js` and edit the season's `ranges` or set `enabled: false`.
 - The first enabled season that matches wins, so Pongal (Jan 13–16) sits above winter and replaces
   the snow for those four days.
 
-After editing either JS file, bump its `?v=` value in `index.html` (first 8 characters of the file's
+After editing any of these files, bump its `?v=` value in every page (first 8 characters of the file's
 SHA-1, same as the other scripts) so browsers fetch the new copy:
 
 ```sh
-sha1sum seasons.config.js seasons.js | cut -c1-8
+sha1sum seasons.config.js seasons.js seasons.css | cut -c1-8
 ```
 
 ## Add a snow cap to an element

@@ -41,15 +41,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 #m-menu a{display:block;padding:14px 0;border-bottom:1px solid #E7DCD3;color:#2A1B12;font-size:15px}
 #m-menu a:last-child{border-bottom:0;color:#C2410C;font-weight:600}
 
-/* seasonal effects (seasons.js) */
-.season-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-[data-snowcap]{position:relative}
-.snowcap{position:absolute;z-index:3;pointer-events:none;fill:#FFFFFF;filter:drop-shadow(0 1px 1.5px #2A1B1240) drop-shadow(0 0 .5px #2A1B1233)}
-.fx{visibility:hidden;width:40px;height:40px;padding:0;display:grid;place-items:center;border:1px solid #DDD0C5;border-radius:12px;background:transparent;color:#2A1B12;transition:color .2s,border-color .2s,opacity .2s}
-.fx:hover{color:#C2410C;border-color:#C2410C}
-.fx[aria-pressed=false]{opacity:.45}
-.m .fx{width:44px;height:44px}
 </style>
+<link rel="stylesheet" href="seasons.css?v=52dfbfb8">
 <link rel="stylesheet" href="motion.css?v=daa59811">
 </head>
 <body>
@@ -427,7 +420,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <script>
 // Seasonal effects load once the page is idle, so they never compete with first paint.
 addEventListener('load', () => {
-  const go = () => ['seasons.config.js?v=8fd73031', 'seasons.js?v=507b6dd8'].reduce((p, src) => p.then(() => new Promise(ok => {
+  const go = () => ['seasons.config.js?v=8fd73031', 'seasons.js?v=36cf883d'].reduce((p, src) => p.then(() => new Promise(ok => {
     const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.body.append(s);
   })), Promise.resolve());
   'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 300);

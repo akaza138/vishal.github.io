@@ -1,13 +1,17 @@
 /*
  * Seasonal effects: one <canvas> over the hero, snow caps on [data-snowcap], and a nav toggle.
+ * A page with <body data-season-target="viewport"> gets one fixed canvas over the whole viewport instead.
  * Reads window.SEASONS_CONFIG (seasons.config.js), which must load first.
  * Test a season with ?season=winter|pongal|monsoon|diwali|none (or #season-winter where query strings are stripped).
  */
 (() => {
   const C = window.SEASONS_CONFIG;
   if (!C) return;
-  // The page has separate desktop and mobile heroes; use whichever is showing.
-  const pickHero = () => C.targets.map(s => document.querySelector(s)).find(e => e && e.offsetHeight) || null;
+  // Viewport mode: one fixed canvas over the whole window (used on the case-study pages).
+  const full = document.body.dataset.seasonTarget === 'viewport';
+  // Otherwise the page has separate desktop and mobile heroes; use whichever is showing.
+  const pickHero = () => full ? document.body
+    : C.targets.map(s => document.querySelector(s)).find(e => e && e.offsetHeight) || null;
   let hero = pickHero();
   if (!hero) return;
 
@@ -39,7 +43,7 @@
 
   /* ---------- canvas ---------- */
   const cv = document.createElement('canvas');
-  cv.className = 'season-fx';
+  cv.className = full ? 'season-fx season-fx-full' : 'season-fx';
   cv.setAttribute('aria-hidden', 'true');
   hero.append(cv);
   const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); });
@@ -75,7 +79,7 @@
     const h = pickHero();
     if (h && h !== hero) { io.unobserve(hero); hero = h; hero.append(cv); io.observe(hero); } // crossed the breakpoint
     const dpr = Math.min(2, devicePixelRatio || 1);
-    W = hero.clientWidth; H = hero.clientHeight;
+    W = full ? innerWidth : hero.clientWidth; H = full ? innerHeight : hero.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = Math.round(rnd(small.matches ? season.countMobile : season.count));
@@ -116,7 +120,7 @@
   const R = 110, PUSH = 900;              // push radius (px) and strength
   const ptr = { x: -1e4, y: -1e4 };
   let puffs = [];
-  const local = e => { const b = hero.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const local = e => { if (full) return [e.clientX, e.clientY]; const b = hero.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') [ptr.x, ptr.y] = local(e); }, { passive: true });
   document.addEventListener('pointerleave', () => { ptr.x = ptr.y = -1e4; });
   addEventListener('pointerdown', e => {
@@ -205,7 +209,7 @@
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resize(); caps(); }, 150); });
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; sync(); });
-  io.observe(hero);
+  if (!full) io.observe(hero); // a fixed canvas is always in view
   still.addEventListener('change', () => { resize(); sync(); });
   document.documentElement.dataset.season = season.id;
 
