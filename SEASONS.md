@@ -1,0 +1,60 @@
+# Seasonal effects
+
+A small, dependency-free effect layer for the hero: snow in winter, harvest leaves for Pongal,
+rain in the monsoon and rising diya lights for Diwali. About 3.5 KB gzipped, loaded only after the
+page is idle (see the small loader at the bottom of `index.html`).
+
+| File | What it does |
+| --- | --- |
+| `seasons.config.js` | Dates, particle counts, sizes, colours and on/off flag per season. Edit this one. |
+| `seasons.js` | The canvas effect, snow caps and nav toggle. No need to touch it for date changes. |
+
+## Change season dates or turn one off
+
+Open `seasons.config.js` and edit the season's `ranges` or set `enabled: false`.
+
+- `"MM-DD"` pairs repeat every year and may wrap the new year (`["12-01", "02-29"]`).
+- `"YYYY-MM-DD"` pairs are one-off, for festivals whose date moves. **Diwali ships with a placeholder
+  range (`2027-10-27` to `2027-11-02`); set the real dates before it goes live.**
+- The first enabled season that matches wins, so Pongal (Jan 13–16) sits above winter and replaces
+  the snow for those four days.
+
+After editing either JS file, bump its `?v=` value in `index.html` (first 8 characters of the file's
+SHA-1, same as the other scripts) so browsers fetch the new copy:
+
+```sh
+sha1sum seasons.config.js seasons.js | cut -c1-8
+```
+
+## Add a snow cap to an element
+
+Add the `data-snowcap` attribute:
+
+```html
+<a href="#work" class="btn" data-snowcap>View projects</a>
+```
+
+The cap is drawn at the element's own width, sits on the flat part of its top edge and only appears
+in a season with `snowcaps: true` (winter). Don't use it on elements with `overflow: hidden`: the cap
+would be clipped. It's already on the orange primary buttons and the padded cards.
+
+## Test each season
+
+Add `?season=` to the URL:
+
+- `/?season=winter`
+- `/?season=pongal`
+- `/?season=monsoon`
+- `/?season=diwali`
+- `/?season=none` (no effect)
+
+`#season-winter` style hashes also work, for places that strip query strings.
+
+## Behaviour notes
+
+- The toggle (snowflake icon in both navs) hides the effect and remembers the choice in
+  `localStorage` under `seasonal-effects`. It only appears while a season is active.
+- With reduced motion on, nothing animates: a few static particles and the caps are shown (rain
+  shows nothing). Changing the setting while the page is open is picked up.
+- The animation pauses when the tab is hidden or the hero scrolls out of view, caps the pixel
+  ratio at 2 and redraws on resize. The canvas is `aria-hidden` and ignores the pointer.

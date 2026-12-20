@@ -41,6 +41,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 #m-menu a{display:block;padding:14px 0;border-bottom:1px solid #E7DCD3;color:#2A1B12;font-size:15px}
 #m-menu a:last-child{border-bottom:0;color:#C2410C;font-weight:600}
 
+/* seasonal effects (seasons.js) */
+.season-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+[data-snowcap]{position:relative}
+.snowcap{position:absolute;z-index:3;pointer-events:none;fill:#FFFFFF;filter:drop-shadow(0 1px 1.5px #2A1B1240) drop-shadow(0 0 .5px #2A1B1233)}
+.fx{visibility:hidden;width:40px;height:40px;padding:0;display:grid;place-items:center;border:1px solid #DDD0C5;border-radius:12px;background:transparent;color:#2A1B12;transition:color .2s,border-color .2s,opacity .2s}
+.fx:hover{color:#C2410C;border-color:#C2410C}
+.fx[aria-pressed=false]{opacity:.45}
+.m .fx{width:44px;height:44px}
 </style>
 <link rel="stylesheet" href="motion.css?v=daa59811">
 </head>
@@ -60,6 +68,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <a href="#work" class="lbl">Work</a>
 <a href="#skills" class="lbl">Skills</a>
 <a href="#contact" class="lbl">Contact</a>
+<button type="button" class="fx" data-fx-toggle aria-pressed="true" aria-label="Turn seasonal effects off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.3-.9-.9-3.3M20.4 13.6l-3.3.9.9 3.3M6 17.8l.9-3.3-3.3-.9M18 6.2l-.9 3.3 3.3.9"/></svg></button>
 <a href="Vishal-R-Resume.pdf" class="btn" style="min-height: 40px; padding: 0 16px; border: 1px solid #C2410C; color: #C2410C; font-size: 13px">Resume</a>
 </div>
 </div>
@@ -76,7 +85,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <h1 style="margin: 0; font: 700 128px/0.92 'Space Grotesk', sans-serif; letter-spacing: -0.045em">Vishal R</h1>
 <p style="margin: 0; max-width: 520px; font-size: 22px; line-height: 1.45; color: #5C4636">I build AI systems that ship: RAG pipelines, LLM apps and reliable backends.</p>
 <div style="display: flex; gap: 14px; flex-wrap: wrap">
-<a href="#work" class="btn" style="background: #C2410C; color: #FFFFFF">View projects</a>
+<a href="#work" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">View projects</a>
 <a href="Vishal-R-Resume.pdf" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Download resume</a>
 </div>
 <div style="display: flex; gap: 28px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid #E7DCD3">
@@ -119,7 +128,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <div style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font: 600 48px/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Shipped to production.</h2></div>
 <span class="lbl">Feb – Apr 2026</span>
 </div>
-<article class="card" style="padding: 40px; display: flex; flex-direction: column; gap: 36px">
+<article data-snowcap class="card" style="padding: 40px; display: flex; flex-direction: column; gap: 36px">
 <div style="display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <h3 style="margin: 0; font: 600 28px 'Space Grotesk', sans-serif">Freelance Software Engineer</h3>
@@ -189,14 +198,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 </div>
 <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip">Next.js</span><span class="chip">Three.js</span><span class="chip">React Three Fiber</span><span class="chip">Claude API</span></div>
 <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: auto">
-<a href="sync-ai.html" class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
+<a href="sync-ai.html" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
 <a href="https://github.com/akaza138/SYNC" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a>
 
 </div>
 </div>
 </article>
 
-<article class="card" style="padding: 44px; display: flex; flex-direction: column; gap: 32px">
+<article data-snowcap class="card" style="padding: 44px; display: flex; flex-direction: column; gap: 32px">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px 56px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <h3 style="margin: 0; font: 600 40px/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Emmi: Live Handwriting Recognition</h3>
@@ -204,7 +213,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <div style="display: flex; flex-direction: column; gap: 20px">
 <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #5C4636">Draw a digit, letter or math symbol and watch the neural network recognise it, neuron by neuron. Or upload a photo of handwritten notes and Emmi reads them. The network is written from scratch in NumPy.</p>
 <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip">PyTorch</span><span class="chip">NumPy</span><span class="chip">ONNX Runtime</span><span class="chip">FastAPI</span><span class="chip">JavaScript / SVG</span></div>
-<div style="display: flex; gap: 12px; flex-wrap: wrap"><a href="emmi.html" class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Live demo ↗</a></div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><a href="emmi.html" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Live demo ↗</a></div>
 </div>
 </div>
 <div style="border: 1px solid #E7DCD3; border-radius: 16px; padding: 28px; background: #FBF8F5">
@@ -237,7 +246,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 </section>
 
 <section id="education" class="in" style="padding-bottom: 128px">
-<div class="card" style="padding: 36px 40px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap">
+<div data-snowcap class="card" style="padding: 36px 40px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <h3 style="margin: 0; font: 600 26px 'Space Grotesk', sans-serif">B.E. Computer Science Engineering</h3>
 <p style="margin: 0; font-size: 16px; color: #5C4636">Hindusthan Institute of Technology, Coimbatore</p>
@@ -260,11 +269,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <a href="mailto:vishal632005@gmail.com" style="display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid #E7DCD3; color: #2A1B12"><span class="lbl">Email</span><span>vishal632005@gmail.com ↗</span></a>
 </div>
 </div>
-<form data-contact class="card" style="padding: 36px; display: flex; flex-direction: column; gap: 20px">
+<form data-contact data-snowcap class="card" style="padding: 36px; display: flex; flex-direction: column; gap: 20px">
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Name</span><input name="name" autocomplete="name" required type="text" placeholder="Your name"></label>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Email</span><input name="email" autocomplete="email" required type="email" placeholder="you@company.com"></label>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Message</span><textarea name="message" required rows="5" placeholder="What are you building?"></textarea></label>
-<button type="submit" class="btn" style="border: 0; background: #C2410C; color: #FFFFFF; justify-content: center">Send message</button>
+<button type="submit" data-snowcap class="btn" style="border: 0; background: #C2410C; color: #FFFFFF; justify-content: center">Send message</button>
 </form>
 </div>
 </section>
@@ -284,7 +293,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <nav style="height: 60px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #EFE7E0; background: #FFFFFFe6">
 <span style="display: flex; align-items: center; gap: 10px"><span style="width: 30px; height: 30px; border: 1px solid #C2410C; border-radius: 7px; display: grid; place-items: center; font: 700 12px 'Space Grotesk', sans-serif; color: #C2410C">VR</span><span class="lbl" style="color: #2A1B12">vishal.r</span></span>
-<button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="m-menu" id="m-burger" style="width: 44px; height: 44px; border: 1px solid #DDD0C5; border-radius: 12px; background: transparent; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B12" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg></button>
+<span style="display: flex; gap: 8px"><button type="button" class="fx" data-fx-toggle aria-pressed="true" aria-label="Turn seasonal effects off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.3-.9-.9-3.3M20.4 13.6l-3.3.9.9 3.3M6 17.8l.9-3.3-3.3-.9M18 6.2l-.9 3.3 3.3.9"/></svg></button><button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="m-menu" id="m-burger" style="width: 44px; height: 44px; border: 1px solid #DDD0C5; border-radius: 12px; background: transparent; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B12" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg></button></span>
 </nav>
 <div id="m-menu" hidden><a href="#m-about">About</a><a href="#m-experience">Experience</a><a href="#m-work">Work</a><a href="#m-skills">Skills</a><a href="#m-contact">Contact</a><a href="Vishal-R-Resume.pdf">Resume</a></div>
 
@@ -301,7 +310,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <h1 style="margin: 0; font: 700 72px/0.92 'Space Grotesk', sans-serif; letter-spacing: -0.045em">Vishal R</h1>
 <p style="margin: 0; font-size: 18px; line-height: 1.45; color: #5C4636">I build AI systems that ship: RAG pipelines, LLM apps and reliable backends.</p>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<a href="#m-work" class="btn" style="background: #C2410C; color: #FFFFFF">View projects</a>
+<a href="#m-work" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">View projects</a>
 <a href="Vishal-R-Resume.pdf" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Download resume</a>
 </div>
 </section>
@@ -320,7 +329,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 </section>
 
 <section id="m-experience" style="padding: 52px 20px; display: flex; flex-direction: column; gap: 20px; border-top: 1px solid #EFE7E0">
-<div class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 20px">
+<div data-snowcap class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Feb – Apr 2026</span><h3 style="margin: 0; font: 600 21px 'Space Grotesk', sans-serif">Freelance Software Engineer</h3><span style="font-size: 14px; color: #5C4636">ELLIE, an AI-powered multi-tenant platform</span></div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
 <div style="border-top: 1px solid #C2410C; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font: 700 44px/1 'Space Grotesk', sans-serif; color: #C2410C">−40%</span><span style="font-size: 13px; color: #5C4636">serialization errors</span></div>
@@ -363,11 +372,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <h3 style="margin: 0; font: 600 28px 'Space Grotesk', sans-serif">SYNC AI</h3>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5C4636">Speech to 3D sign-language translation. Claude handles language, React Three Fiber drives the avatar.</p>
 <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Next.js</span><span class="chip">Three.js</span><span class="chip">R3F</span><span class="chip">Claude API</span></div>
-<a href="sync-ai.html" class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
+<a href="sync-ai.html" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
 <a href="https://github.com/akaza138/SYNC" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a>
 </div>
 </article>
-<article class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<article data-snowcap class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
 <h3 style="margin: 0; font: 600 24px/1.15 'Space Grotesk', sans-serif">Emmi: Live Handwriting Recognition</h3>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5C4636">Draw a character and watch the neural network recognise it, neuron by neuron. Or upload a photo of your notes.</p>
 <div style="display: flex; flex-direction: column; gap: 0; border: 1px solid #E7DCD3; border-radius: 12px; overflow: hidden">
@@ -376,7 +385,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <div style="display: flex; justify-content: space-between; padding: 10px 14px"><span style="font: 600 14px 'Space Grotesk', sans-serif">Output → Result</span><span class="lbl">05–06</span></div>
 </div>
 <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">PyTorch</span><span class="chip">NumPy</span><span class="chip">ONNX</span><span class="chip">FastAPI</span></div>
-<a href="emmi.html" class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
+<a href="emmi.html" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Demo ↗</a></div>
 </article>
 </section>
@@ -390,7 +399,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 </section>
 
 <section style="padding: 0 20px 52px">
-<div class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 8px">
+<div data-snowcap class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 8px">
 <h3 style="margin: 0; font: 600 19px 'Space Grotesk', sans-serif">B.E. Computer Science Engineering</h3>
 <span style="font-size: 14px; color: #5C4636">Hindusthan Institute of Technology, Coimbatore</span>
 <span class="lbl" style="margin-top: 6px">Graduating 2027, CGPA 7.93</span>
@@ -402,7 +411,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <form data-contact style="display: flex; flex-direction: column; gap: 18px">
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Email</span><input name="email" autocomplete="email" required type="email" placeholder="you@company.com" style="background: #FFFFFF; border: 1px solid #DDD0C5; border-radius: 12px; color: #2A1B12; font: 15px Inter, sans-serif; padding: 13px 14px"></label>
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Message</span><textarea name="message" required rows="3" placeholder="What are you building?" style="background: #FFFFFF; border: 1px solid #DDD0C5; border-radius: 12px; color: #2A1B12; font: 15px Inter, sans-serif; padding: 13px 14px"></textarea></label>
-<button type="submit" class="btn" style="border: 0; background: #C2410C; color: #FFFFFF">Send message</button>
+<button type="submit" data-snowcap class="btn" style="border: 0; background: #C2410C; color: #FFFFFF">Send message</button>
 </form>
 <div style="display: flex; flex-direction: column; border-top: 1px solid #E7DCD3">
 <a href="https://github.com/akaza138" style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #E7DCD3; color: #2A1B12; font-size: 14px"><span class="lbl">GitHub</span>akaza138 ↗</a>
@@ -415,5 +424,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 </div>
 <script src="site.js?v=fe0a5c73"></script>
 <script src="motion.js?v=8ac47f6d"></script>
+<script>
+// Seasonal effects load once the page is idle, so they never compete with first paint.
+addEventListener('load', () => {
+  const go = () => ['seasons.config.js?v=8fd73031', 'seasons.js?v=bdf2e865'].reduce((p, src) => p.then(() => new Promise(ok => {
+    const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.body.append(s);
+  })), Promise.resolve());
+  'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 300);
+});
+</script>
 </body>
 </html>

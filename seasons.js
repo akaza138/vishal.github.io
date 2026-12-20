@@ -1,0 +1,178 @@
+/*
+ * Seasonal effects: one <canvas> over the hero, snow caps on [data-snowcap], and a nav toggle.
+ * Reads window.SEASONS_CONFIG (seasons.config.js), which must load first.
+ * Test a season with ?season=winter|pongal|monsoon|diwali|none (or #season-winter where query strings are stripped).
+ */
+(() => {
+  const C = window.SEASONS_CONFIG;
+  if (!C) return;
+  // The page has separate desktop and mobile heroes; use whichever is showing.
+  const pickHero = () => C.targets.map(s => document.querySelector(s)).find(e => e && e.offsetHeight) || null;
+  let hero = pickHero();
+  if (!hero) return;
+
+  /* ---------- pick the season ---------- */
+  const pad = n => String(n).padStart(2, '0');
+  const now = new Date();
+  const md = pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  const ymd = now.getFullYear() + '-' + md;
+  // String compare works because both sides are zero-padded. "MM-DD" ranges may wrap the year.
+  const hit = ([a, b]) => a.length > 5 ? ymd >= a && ymd <= b
+    : a <= b ? md >= a && md <= b : md >= a || md <= b;
+  const forced = new URLSearchParams(location.search).get('season')
+    || (location.hash.match(/^#season-(\w+)$/) || [])[1];
+  const season = forced
+    ? C.seasons.find(s => s.id === forced) || null
+    : C.seasons.find(s => s.enabled && s.ranges.some(hit)) || null;
+  if (!season) return;
+
+  /* ---------- state ---------- */
+  const store = {
+    get() { try { return localStorage.getItem(C.storageKey) !== 'off'; } catch { return true; } },
+    set(v) { try { localStorage.setItem(C.storageKey, v ? 'on' : 'off'); } catch {} }
+  };
+  let on = store.get(), visible = !document.hidden, inView = true, running = false, raf = 0, last = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const small = matchMedia('(max-width: 640px)');
+  const rnd = ([a, b]) => a + Math.random() * (b - a);
+  const pick = a => a[Math.random() * a.length | 0];
+
+  /* ---------- canvas ---------- */
+  const cv = document.createElement('canvas');
+  cv.className = 'season-fx';
+  cv.setAttribute('aria-hidden', 'true');
+  hero.append(cv);
+  const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); });
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, parts = [];
+
+  // Diya glow is drawn once to a small sprite and stamped, far cheaper than shadowBlur per frame.
+  const glow = {};
+  const sprite = col => glow[col] || (glow[col] = (() => {
+    const s = document.createElement('canvas'); s.width = s.height = 32;
+    const g = s.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, '#FFF7E0'); r.addColorStop(0.18, col); r.addColorStop(1, 'rgba(249,115,22,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 32, 32); return s;
+  })());
+
+  // Each particle gets a fresh start; `first` scatters the initial batch over the whole hero.
+  function spawn(p, first) {
+    const id = season.id, dur = rnd(season.duration);
+    p.size = rnd(season.size); p.a = rnd(season.alpha); p.c = pick(season.colors);
+    p.x = Math.random() * W;
+    p.v = (H + 40) / dur;                 // px per second
+    p.ph = Math.random() * 6.28;          // sway phase
+    p.sw = id === 'monsoon' ? 0 : rnd([6, 18]); // sway amplitude
+    p.f = rnd([0.3, 0.8]);                // sway speed
+    p.rot = Math.random() * 6.28; p.leaf = id === 'pongal' && Math.random() < 0.6;
+    if (id === 'diwali') p.y = first ? Math.random() * H : H + 10;
+    else p.y = first ? Math.random() * H : -20;
+    return p;
+  }
+
+  function resize() {
+    const h = pickHero();
+    if (h && h !== hero) { io.unobserve(hero); hero = h; hero.append(cv); io.observe(hero); } // crossed the breakpoint
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = hero.clientWidth; H = hero.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(rnd(small.matches ? season.countMobile : season.count));
+    parts = Array.from({ length: still.matches ? Math.round(n / 3) : n }, () => spawn({}, true));
+    if (!running) frame(0);
+  }
+
+  function draw(p, t) {
+    const x = p.x + Math.sin(t * p.f + p.ph) * p.sw;
+    ctx.globalAlpha = p.a;
+    switch (season.id) {
+      case 'monsoon': // thin diagonal streak, falling left to right
+        ctx.strokeStyle = p.c; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, p.y); ctx.lineTo(x + p.size * 0.35, p.y + p.size); ctx.stroke();
+        break;
+      case 'diwali': { // fades out as it rises
+        ctx.globalAlpha = p.a * Math.max(0, Math.min(1, p.y / H));
+        const s = p.size * 6;
+        ctx.drawImage(sprite(p.c), x - s / 2, p.y - s / 2, s, s);
+        break;
+      }
+      case 'pongal':
+        ctx.fillStyle = p.c;
+        if (p.leaf) { // slim sugarcane leaf, slowly turning
+          ctx.save(); ctx.translate(x, p.y); ctx.rotate(p.rot + t * 0.3);
+          ctx.beginPath(); ctx.ellipse(0, 0, p.size * 0.28, p.size * 1.3, 0, 0, 6.28); ctx.fill(); ctx.restore();
+        } else { ctx.beginPath(); ctx.arc(x, p.y, p.size * 0.35, 0, 6.28); ctx.fill(); } // kolam dot
+        break;
+      default: // snow: a faint rim keeps white flakes readable on the white hero
+        ctx.fillStyle = p.c; ctx.strokeStyle = 'rgba(110,130,160,.35)'; ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.arc(x, p.y, p.size / 2, 0, 6.28); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  function frame(ts) {
+    const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+    const t = ts / 1000, up = season.id === 'diwali';
+    ctx.clearRect(0, 0, W, H);
+    if (on && !(still.matches && season.id === 'monsoon')) for (const p of parts) {
+      p.y += (up ? -p.v : p.v) * dt;
+      if (up ? p.y < -20 : p.y > H + 20) spawn(p, false);
+      draw(p, t);
+    }
+    ctx.globalAlpha = 1;
+    if (running) raf = requestAnimationFrame(frame);
+  }
+
+  // Animate only when on, motion allowed, tab visible and hero on screen.
+  function sync() {
+    const go = on && visible && inView && !still.matches;
+    if (go && !running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
+    if (!go && running) { running = false; cancelAnimationFrame(raf); }
+    if (!go) { last = 0; frame(0); } // one static frame (or a clear canvas when off)
+  }
+
+  /* ---------- snow caps ---------- */
+  // A lumpy pile drawn at the element's real width so lumps don't stretch.
+  function capPath(w, h) {
+    const n = Math.max(3, Math.round(w / 26)), pts = [];
+    for (let i = 0; i <= n; i++) pts.push([w * i / n, 3 + Math.random() * 4]);
+    let d = `M0 ${h} C-1 ${h - 4} 0 ${pts[0][1] + 2} 4 ${pts[0][1]}`;
+    for (let i = 1; i <= n; i++) {
+      const [xa, ya] = pts[i - 1], [xb, yb] = pts[i];
+      d += ` Q${(xa + xb) / 2} ${Math.min(ya, yb) - 4} ${i === n ? w - 4 : xb} ${yb}`;
+    }
+    return d + ` C${w} ${pts[n][1] + 2} ${w + 1} ${h - 4} ${w} ${h} Q${w / 2} ${h - 3} 0 ${h}Z`;
+  }
+  function caps() {
+    document.querySelectorAll('.snowcap').forEach(e => e.remove());
+    if (!on || !season.snowcaps) return;
+    for (const el of document.querySelectorAll('[data-snowcap]')) {
+      if (!el.offsetWidth) continue; // hidden layout (desktop vs mobile); redone on resize
+      // Sit on the flat part of the top edge: pull in from rounded corners, overhang 3px each side.
+      const inset = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, 24) * 0.55;
+      const w = Math.round(el.offsetWidth - 2 * inset + 6), h = 15;
+      el.insertAdjacentHTML('afterbegin',
+        `<svg class="snowcap" aria-hidden="true" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="left:${inset - 3}px;top:${4 - h}px"><path d="${capPath(w, h)}"/></svg>`);
+    }
+  }
+
+  /* ---------- toggle (one in the desktop nav, one in the mobile nav) ---------- */
+  const btns = document.querySelectorAll('[data-fx-toggle]');
+  function paint() {
+    const label = `Turn seasonal effects ${on ? 'off' : 'on'}`;
+    btns.forEach(b => {
+      b.hidden = false; b.style.visibility = 'visible';
+      b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', label); b.title = label;
+    });
+  }
+  btns.forEach(b => b.addEventListener('click', () => { on = !on; store.set(on); paint(); caps(); sync(); }));
+
+  /* ---------- wiring ---------- */
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resize(); caps(); }, 150); });
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; sync(); });
+  io.observe(hero);
+  still.addEventListener('change', () => { resize(); sync(); });
+  document.documentElement.dataset.season = season.id;
+
+  resize(); caps(); paint(); sync();
+})();
