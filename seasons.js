@@ -150,9 +150,9 @@
         draw(p, t);
       }
       // Puffs: fly out, slow down, drift with the season (snow sinks, diyas rise) and fade.
-      puffs = puffs.filter(p => (p.life -= dt * 0.9) > 0);
+      puffs = puffs.filter(p => (p.life -= dt * (p.decay || 0.9)) > 0);
       for (const p of puffs) {
-        p.vx *= damp; p.vy = p.vy * damp + (up ? -40 : 40) * dt;
+        p.vx *= damp; p.vy = p.vy * damp + (p.g ?? (up ? -40 : 40)) * dt;
         p.x += p.vx * dt; p.y += p.vy * dt; p.a = p.base * p.life;
         draw(p, t);
       }
@@ -191,7 +191,53 @@
       const w = Math.round(el.offsetWidth - 2 * inset + 6), h = 15;
       el.insertAdjacentHTML('afterbegin',
         `<svg class="snowcap" aria-hidden="true" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="left:${inset - 3}px;top:${4 - h}px"><path d="${capPath(w, h)}"/></svg>`);
+      bindCap(el);
     }
+  }
+
+  /* ---------- snow cap interaction ---------- */
+  // Hover: the cap wobbles and sheds a few flakes. Press: it's brushed off in a burst of snow and
+  // settles back a few seconds later. Shed flakes are drawn on the same canvas as the snowfall.
+  const capped = new WeakSet(), lastShed = new WeakMap();
+  function shed(el, n, spread) {
+    if (!running) return;
+    const b = el.getBoundingClientRect(), o = full ? { left: 0, top: 0 } : hero.getBoundingClientRect();
+    for (let i = 0; i < n; i++) {
+      const p = spawn({}, true);
+      Object.assign(p, {
+        x: b.left - o.left + Math.random() * b.width, y: b.top - o.top - 2, sw: 0,
+        vx: (Math.random() - 0.5) * spread, vy: -Math.random() * spread * 0.6,
+        life: 1, decay: 0.6, g: 260, base: p.a, size: p.size * 0.75
+      });
+      puffs.push(p);
+    }
+  }
+  function bindCap(el) {
+    if (capped.has(el)) return;
+    capped.add(el);
+    el.addEventListener('pointerenter', () => {
+      const cap = el.querySelector('.snowcap');
+      if (!cap || cap.dataset.gone || still.matches || Date.now() - (lastShed.get(el) || 0) < 700) return;
+      lastShed.set(el, Date.now());
+      cap.animate([{ rotate: '0deg' }, { rotate: '-1.6deg' }, { rotate: '1.2deg' }, { rotate: '-.5deg' }, { rotate: '0deg' }],
+        { duration: 520, easing: 'ease-out' });
+      shed(el, 4, 60);
+    });
+    el.addEventListener('pointerdown', e => {
+      const cap = el.querySelector('.snowcap');
+      if (!cap || cap.dataset.gone) return;
+      cap.dataset.gone = 1;
+      const b = el.getBoundingClientRect(), dir = e.clientX < b.left + b.width / 2 ? 1 : -1; // brush away from the press
+      const off = still.matches ? null
+        : cap.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${dir * 24}px -6px` }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+      if (!off) cap.style.opacity = 0;
+      shed(el, 16, 220);
+      setTimeout(() => { // snow settles again
+        off && off.cancel(); cap.style.opacity = '';
+        if (!still.matches) cap.animate([{ opacity: 0, scale: '1 0' }, { opacity: 1, scale: '1 1' }], { duration: 900, easing: 'ease-out' });
+        delete cap.dataset.gone;
+      }, 6000);
+    });
   }
 
   /* ---------- toggle (one in the desktop nav, one in the mobile nav) ---------- */

@@ -1,7 +1,7 @@
 # Seasonal effects
 
 A small, dependency-free effect layer for the hero: snow in winter, harvest leaves for Pongal,
-rain in the monsoon and rising diya lights for Diwali. About 4.4 KB gzipped, loaded only after the
+rain in the monsoon and rising diya lights for Diwali. About 5.3 KB gzipped, loaded only after the
 page is idle (see the small loader at the bottom of `index.html`).
 
 | File | What it does |
@@ -12,12 +12,12 @@ page is idle (see the small loader at the bottom of `index.html`).
 
 ## Pages
 
-- `index.html`: the effect covers the hero (desktop `#top`, mobile `#m-top`).
-- `emmi.html`, `sync-ai.html`: `<body data-season-target="viewport">` puts one fixed canvas over the
-  whole window, under the sticky nav, so it follows you down the page.
+- Every page sets `<body data-season-target="viewport">`: one fixed canvas over the whole window,
+  under the sticky nav, so the snow follows you down the page.
+- Remove that attribute on `index.html` to go back to hero-only snow (`targets` in the config).
 - To add it to a new page: link `seasons.css` in the head, copy the loader `<script>` from the bottom
   of any page, add the toggle `<button data-fx-toggle ...>` to its nav, and set
-  `data-season-target="viewport"` on `<body>` unless the page has a `#top` hero.
+  `data-season-target="viewport"` on `<body>`.
 
 ## Change season dates or turn one off
 
@@ -62,11 +62,14 @@ Add `?season=` to the URL:
 
 ## Interaction
 
-- Moving the mouse over the hero nudges nearby particles out of the way; they ease back to their
+- Moving the mouse nudges nearby particles out of the way; they ease back to their
   path. Tune `R` (radius) and `PUSH` (strength) near the top of the interaction block in `seasons.js`.
-- Clicking or tapping in the hero throws a small puff of the season's particles (snowflakes,
+- Clicking or tapping anywhere throws a small puff of the season's particles (snowflakes,
   leaves or sparks) that fades in about a second. Rain ignores the pointer.
-- Both are off with reduced motion, and the canvas still never takes clicks: the pointer is read on
+- Snow caps: hovering a capped element makes the cap wobble and shed a few flakes; pressing it
+  brushes the cap off (away from where you pressed) in a burst of snow, and it settles back after
+  6 seconds.
+- All of it is off with reduced motion (a pressed cap still disappears and comes back, without animation), and the canvas still never takes clicks: the pointer is read on
   `window`.
 
 ## Behaviour notes

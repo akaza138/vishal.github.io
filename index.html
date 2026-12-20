@@ -42,10 +42,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 #m-menu a:last-child{border-bottom:0;color:#C2410C;font-weight:600}
 
 </style>
-<link rel="stylesheet" href="seasons.css?v=52dfbfb8">
+<link rel="stylesheet" href="seasons.css?v=3ecbf04b">
 <link rel="stylesheet" href="motion.css?v=daa59811">
 </head>
-<body>
+<body data-season-target="viewport">
 <div class="d">
 <div id="desk" class="grain" style="position: relative; background-color: #FFFFFF; color: #2A1B12; font-family: Inter, sans-serif; overflow: clip">
 
@@ -420,7 +420,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <script>
 // Seasonal effects load once the page is idle, so they never compete with first paint.
 addEventListener('load', () => {
-  const go = () => ['seasons.config.js?v=8fd73031', 'seasons.js?v=36cf883d'].reduce((p, src) => p.then(() => new Promise(ok => {
+  const go = () => ['seasons.config.js?v=b5c3d52a', 'seasons.js?v=5f3cb563'].reduce((p, src) => p.then(() => new Promise(ok => {
     const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.body.append(s);
   })), Promise.resolve());
   'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 300);

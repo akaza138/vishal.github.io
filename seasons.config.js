@@ -12,7 +12,8 @@
  * alpha:    [min, max] opacity.
  */
 window.SEASONS_CONFIG = {
-  // The canvas covers the first of these that is visible (desktop hero, then mobile hero).
+  // Hero-only mode: the canvas covers the first visible one of these. Not used while a page sets
+  // <body data-season-target="viewport"> (every page does now: snow over the whole window).
   targets: ['#top', '#m-top'],
   storageKey: 'seasonal-effects', // localStorage key for the on/off toggle
   seasons: [
