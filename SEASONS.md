@@ -1,7 +1,7 @@
 # Seasonal effects
 
 A small, dependency-free effect layer for the hero: snow in winter, harvest leaves for Pongal,
-rain in the monsoon and rising diya lights for Diwali. About 3.5 KB gzipped, loaded only after the
+rain in the monsoon and rising diya lights for Diwali. About 4.4 KB gzipped, loaded only after the
 page is idle (see the small loader at the bottom of `index.html`).
 
 | File | What it does |
@@ -49,6 +49,15 @@ Add `?season=` to the URL:
 - `/?season=none` (no effect)
 
 `#season-winter` style hashes also work, for places that strip query strings.
+
+## Interaction
+
+- Moving the mouse over the hero nudges nearby particles out of the way; they ease back to their
+  path. Tune `R` (radius) and `PUSH` (strength) near the top of the interaction block in `seasons.js`.
+- Clicking or tapping in the hero throws a small puff of the season's particles (snowflakes,
+  leaves or sparks) that fades in about a second. Rain ignores the pointer.
+- Both are off with reduced motion, and the canvas still never takes clicks: the pointer is read on
+  `window`.
 
 ## Behaviour notes
 

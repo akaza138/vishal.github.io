@@ -64,6 +64,7 @@
     p.ph = Math.random() * 6.28;          // sway phase
     p.sw = id === 'monsoon' ? 0 : rnd([6, 18]); // sway amplitude
     p.f = rnd([0.3, 0.8]);                // sway speed
+    p.ox = p.vx = p.vy = 0;               // pointer push: offset and velocity
     p.rot = Math.random() * 6.28; p.leaf = id === 'pongal' && Math.random() < 0.6;
     if (id === 'diwali') p.y = first ? Math.random() * H : H + 10;
     else p.y = first ? Math.random() * H : -20;
@@ -83,7 +84,7 @@
   }
 
   function draw(p, t) {
-    const x = p.x + Math.sin(t * p.f + p.ph) * p.sw;
+    const x = p.x + p.ox + Math.sin(t * p.f + p.ph) * p.sw;
     ctx.globalAlpha = p.a;
     switch (season.id) {
       case 'monsoon': // thin diagonal streak, falling left to right
@@ -109,14 +110,48 @@
     }
   }
 
+  /* ---------- interaction ---------- */
+  // Pointer is tracked on window (the canvas never takes events). Particles near it are nudged away
+  // and ease back; a press inside the hero throws a small puff. Both are off with reduced motion.
+  const R = 110, PUSH = 900;              // push radius (px) and strength
+  const ptr = { x: -1e4, y: -1e4 };
+  let puffs = [];
+  const local = e => { const b = hero.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') [ptr.x, ptr.y] = local(e); }, { passive: true });
+  document.addEventListener('pointerleave', () => { ptr.x = ptr.y = -1e4; });
+  addEventListener('pointerdown', e => {
+    const [x, y] = local(e);
+    if (!running || season.id === 'monsoon' || x < 0 || y < 0 || x > W || y > H) return;
+    for (let i = 0; i < 12; i++) {
+      const p = spawn({}, true), a = Math.random() * 6.28, sp = rnd([90, 260]);
+      Object.assign(p, { x, y, sw: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, base: p.a, size: p.size * 0.8 });
+      puffs.push(p);
+    }
+  }, { passive: true });
+
   function frame(ts) {
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
-    const t = ts / 1000, up = season.id === 'diwali';
+    const t = ts / 1000, up = season.id === 'diwali', damp = Math.pow(0.03, dt);
     ctx.clearRect(0, 0, W, H);
-    if (on && !(still.matches && season.id === 'monsoon')) for (const p of parts) {
-      p.y += (up ? -p.v : p.v) * dt;
-      if (up ? p.y < -20 : p.y > H + 20) spawn(p, false);
-      draw(p, t);
+    if (on && !(still.matches && season.id === 'monsoon')) {
+      for (const p of parts) {
+        p.y += (up ? -p.v : p.v) * dt;
+        if (season.id !== 'monsoon') { // rain just falls through
+          const dx = p.x + p.ox - ptr.x, dy = p.y - ptr.y, d = Math.hypot(dx, dy);
+          if (d < R && d > 0.1) { const k = PUSH * (1 - d / R) * dt / d; p.vx += dx * k; p.vy += dy * k; }
+          p.vx -= p.ox * 2 * dt;          // spring back toward its own column
+          p.vx *= damp; p.vy *= damp; p.ox += p.vx * dt; p.y += p.vy * dt;
+        }
+        if (up ? p.y < -20 : p.y > H + 20) spawn(p, false);
+        draw(p, t);
+      }
+      // Puffs: fly out, slow down, drift with the season (snow sinks, diyas rise) and fade.
+      puffs = puffs.filter(p => (p.life -= dt * 0.9) > 0);
+      for (const p of puffs) {
+        p.vx *= damp; p.vy = p.vy * damp + (up ? -40 : 40) * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.a = p.base * p.life;
+        draw(p, t);
+      }
     }
     ctx.globalAlpha = 1;
     if (running) raf = requestAnimationFrame(frame);
