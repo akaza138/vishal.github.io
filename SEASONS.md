@@ -1,7 +1,7 @@
 # Seasonal effects
 
 A small, dependency-free effect layer for the hero: snow in winter, harvest leaves for Pongal,
-rain in the monsoon and rising diya lights for Diwali. About 5.3 KB gzipped, loaded only after the
+rain in the monsoon and rising diya lights for Diwali. About 5.8 KB gzipped, loaded only after the
 page is idle (see the small loader at the bottom of `index.html`).
 
 | File | What it does |
@@ -66,9 +66,11 @@ Add `?season=` to the URL:
   path. Tune `R` (radius) and `PUSH` (strength) near the top of the interaction block in `seasons.js`.
 - Clicking or tapping anywhere throws a small puff of the season's particles (snowflakes,
   leaves or sparks) that fades in about a second. Rain ignores the pointer.
-- Snow caps: hovering a capped element makes the cap wobble and shed a few flakes; pressing it
-  brushes the cap off (away from where you pressed) in a burst of snow, and it settles back after
-  6 seconds.
+- Hover snow (winter): hovering a button, chip or capped element with a mouse puts a snow cap on it
+  (if it doesn't have one) and keeps a thin stream of small flakes falling from its bottom edge until
+  the pointer leaves, like LeetCode's winter theme. Which elements react is `hoverTargets` in the
+  config.
+- Pressing a permanent snow cap brushes it off in a burst of snow; it settles back after 6 seconds.
 - All of it is off with reduced motion (a pressed cap still disappears and comes back, without animation), and the canvas still never takes clicks: the pointer is read on
   `window`.
 

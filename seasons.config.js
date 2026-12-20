@@ -16,6 +16,8 @@ window.SEASONS_CONFIG = {
   // <body data-season-target="viewport"> (every page does now: snow over the whole window).
   targets: ['#top', '#m-top'],
   storageKey: 'seasonal-effects', // localStorage key for the on/off toggle
+  // Winter: hovering any of these with a mouse caps it with snow and lets flakes fall from it.
+  hoverTargets: '[data-snowcap], .btn, .chip',
   seasons: [
     {
       id: 'pongal', enabled: true,

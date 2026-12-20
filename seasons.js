@@ -149,6 +149,7 @@
         if (up ? p.y < -20 : p.y > H + 20) spawn(p, false);
         draw(p, t);
       }
+      stream(dt);
       // Puffs: fly out, slow down, drift with the season (snow sinks, diyas rise) and fade.
       puffs = puffs.filter(p => (p.life -= dt * (p.decay || 0.9)) > 0);
       for (const p of puffs) {
@@ -186,19 +187,65 @@
     if (!on || !season.snowcaps) return;
     for (const el of document.querySelectorAll('[data-snowcap]')) {
       if (!el.offsetWidth) continue; // hidden layout (desktop vs mobile); redone on resize
-      // Sit on the flat part of the top edge: pull in from rounded corners, overhang 3px each side.
-      const inset = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, 24) * 0.55;
-      const w = Math.round(el.offsetWidth - 2 * inset + 6), h = 15;
-      el.insertAdjacentHTML('afterbegin',
-        `<svg class="snowcap" aria-hidden="true" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="left:${inset - 3}px;top:${4 - h}px"><path d="${capPath(w, h)}"/></svg>`);
-      bindCap(el);
+      addCap(el); bindCap(el);
+    }
+  }
+  function addCap(el) {
+    const cs = getComputedStyle(el);
+    if (cs.position === 'static') el.style.position = 'relative'; // cap is positioned against el
+    // Sit on the flat part of the top edge: pull in from rounded corners, overhang 3px each side.
+    const inset = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, 24) * 0.55;
+    const w = Math.round(el.offsetWidth - 2 * inset + 6), h = 15;
+    el.insertAdjacentHTML('afterbegin',
+      `<svg class="snowcap" aria-hidden="true" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="left:${inset - 3}px;top:${4 - h}px"><path d="${capPath(w, h)}"/></svg>`);
+    return el.firstElementChild;
+  }
+
+  /* ---------- hover snow (LeetCode-style) ---------- */
+  // Hovering a button, chip or capped element with a mouse puts a cap on it (if it has none) and
+  // keeps a thin stream of tiny flakes falling from its bottom edge until the pointer leaves.
+  const HOVER = C.hoverTargets || '[data-snowcap], .btn, .chip';
+  let streamEl = null, tempCap = null, acc = 0;
+  function startStream(el) {
+    streamEl = el; acc = 0;
+    if (!el.querySelector(':scope > .snowcap')) {
+      tempCap = addCap(el);
+      if (!still.matches) tempCap.animate([{ opacity: 0, scale: '1 0' }, { opacity: 1, scale: '1 1' }], { duration: 350, easing: 'ease-out' });
+    }
+  }
+  function stopStream() {
+    const cap = tempCap; streamEl = tempCap = null;
+    if (!cap) return;
+    if (still.matches) return cap.remove();
+    cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: 'forwards' }).onfinish = () => cap.remove();
+  }
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse' || !on || !season.snowcaps) return;
+    const el = e.target.closest(HOVER);
+    if (el === streamEl) return;
+    stopStream();
+    if (el && el.offsetWidth) startStream(el);
+  }, { passive: true });
+  document.addEventListener('pointerleave', stopStream);
+  // Called from frame(): emit ~45 flakes a second along the hovered element's bottom edge.
+  function stream(dt) {
+    if (!streamEl || !streamEl.isConnected) return;
+    const b = streamEl.getBoundingClientRect(), o = full ? { left: 0, top: 0 } : hero.getBoundingClientRect();
+    for (acc += dt * 45; acc >= 1 && puffs.length < 400; acc--) {
+      const p = spawn({}, true);
+      Object.assign(p, {
+        x: b.left - o.left + 6 + Math.random() * (b.width - 12), y: b.bottom - o.top - 2,
+        vx: (Math.random() - 0.5) * 30, vy: rnd([20, 70]), sw: rnd([2, 8]),
+        life: 1, decay: rnd([0.3, 0.5]), g: rnd([450, 700]), base: rnd([0.7, 1]), size: rnd([1.4, 3]),
+        c: pick(['#A9B8CA', '#BAC6D4', '#C9D4E0']) // a shade deeper than the snowfall so it reads on white
+      });
+      puffs.push(p);
     }
   }
 
-  /* ---------- snow cap interaction ---------- */
-  // Hover: the cap wobbles and sheds a few flakes. Press: it's brushed off in a burst of snow and
-  // settles back a few seconds later. Shed flakes are drawn on the same canvas as the snowfall.
-  const capped = new WeakSet(), lastShed = new WeakMap();
+  /* ---------- snow cap press ---------- */
+  // Press a permanent cap to brush it off in a burst of snow; it settles back a few seconds later.
+  const capped = new WeakSet();
   function shed(el, n, spread) {
     if (!running) return;
     const b = el.getBoundingClientRect(), o = full ? { left: 0, top: 0 } : hero.getBoundingClientRect();
@@ -215,17 +262,9 @@
   function bindCap(el) {
     if (capped.has(el)) return;
     capped.add(el);
-    el.addEventListener('pointerenter', () => {
-      const cap = el.querySelector('.snowcap');
-      if (!cap || cap.dataset.gone || still.matches || Date.now() - (lastShed.get(el) || 0) < 700) return;
-      lastShed.set(el, Date.now());
-      cap.animate([{ rotate: '0deg' }, { rotate: '-1.6deg' }, { rotate: '1.2deg' }, { rotate: '-.5deg' }, { rotate: '0deg' }],
-        { duration: 520, easing: 'ease-out' });
-      shed(el, 4, 60);
-    });
     el.addEventListener('pointerdown', e => {
-      const cap = el.querySelector('.snowcap');
-      if (!cap || cap.dataset.gone) return;
+      const cap = el.querySelector(':scope > .snowcap');
+      if (!cap || cap === tempCap || cap.dataset.gone) return;
       cap.dataset.gone = 1;
       const b = el.getBoundingClientRect(), dir = e.clientX < b.left + b.width / 2 ? 1 : -1; // brush away from the press
       const off = still.matches ? null
@@ -249,7 +288,7 @@
       b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', label); b.title = label;
     });
   }
-  btns.forEach(b => b.addEventListener('click', () => { on = !on; store.set(on); paint(); caps(); sync(); }));
+  btns.forEach(b => b.addEventListener('click', () => { on = !on; store.set(on); stopStream(); caps(); paint(); sync(); }));
 
   /* ---------- wiring ---------- */
   let rt;
