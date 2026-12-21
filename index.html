@@ -9,51 +9,53 @@
 <meta property="og:description" content="I build AI systems that ship: RAG pipelines, LLM apps and reliable backends. Open to AI/ML and SDE internships.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='1' y='1' width='32' height='32' rx='8' fill='%23fff' stroke='%23C2410C' stroke-width='2'/%3E%3Ctext x='17' y='22' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='14' fill='%23C2410C'%3EVR%3C/text%3E%3C/svg%3E">
+<script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+<link rel="stylesheet" href="theme.css?v=bb94bb4c">
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format('woff2')}
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/space-grotesk.woff2) format('woff2')}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:#FFFFFF}
-a{color:#C2410C;text-decoration:none}a:hover{color:#9A3412}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #C2410C;outline-offset:3px}
+body{margin:0;background:var(--bg)}
+a{color:var(--accent);text-decoration:none}a:hover{color:var(--accent-hover)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.d .lbl{font-family:Inter,sans-serif;font-size:13px;color:#806A5B}
-.d .chip{font-family:'JetBrains Mono',monospace;font-size:12px;color:#4A3628;border:1px solid #DDD0C5;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.d .lbl{font-family:Inter,sans-serif;font-size:13px;color:var(--ink-5)}
+.d .chip{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-2);border:1px solid var(--line-strong);border-radius:999px;padding:5px 11px;white-space:nowrap}
 .d .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 15px Inter,sans-serif;box-sizing:border-box}
-.d .card{background:#FCFAF8;border:1px solid #E7DCD3;border-radius:20px}
-.d .grid{background-image:linear-gradient(#2A1B120a 1px,transparent 1px),linear-gradient(90deg,#2A1B120a 1px,transparent 1px);background-size:64px 64px}
-.d .grain{background-image:radial-gradient(#2A1B120f 1px,transparent 1px);background-size:3px 3px}
+.d .card{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.d .grid{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:64px 64px}
+.d .grain{background-image:radial-gradient(var(--grain) 1px,transparent 1px);background-size:3px 3px}
 .d .in{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box}
-.d input,.d textarea{background:#FFFFFF;border:1px solid #DDD0C5;border-radius:12px;color:#2A1B12;font:15px Inter,sans-serif;padding:14px 16px;box-sizing:border-box;width:100%}
-.m .lbl{font-family:Inter,sans-serif;font-size:12px;color:#806A5B}
-.m .chip{font-family:'JetBrains Mono',monospace;font-size:11px;color:#4A3628;border:1px solid #DDD0C5;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.d input,.d textarea{background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;color:var(--ink);font:15px Inter,sans-serif;padding:14px 16px;box-sizing:border-box;width:100%}
+.m .lbl{font-family:Inter,sans-serif;font-size:12px;color:var(--ink-5)}
+.m .chip{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);border:1px solid var(--line-strong);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .m .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;box-sizing:border-box}
-.m .card{background:#FCFAF8;border:1px solid #E7DCD3;border-radius:18px}
+.m .card{background:var(--card);border:1px solid var(--line);border-radius:18px}
 .m .h2{margin:0;font:600 30px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
 .m{display:none}
 @media (max-width:767px){.d{display:none}.m{display:block}}
 #desk.cur,#desk.cur button{cursor:none}
 #ring,#dot{position:fixed;left:0;top:0;pointer-events:none;border-radius:50%;display:none}
-#ring{z-index:50;width:34px;height:34px;border:1px solid #C2410C;transition:width .2s,height .2s,background .2s}
-#dot{z-index:51;left:1px;top:1px;width:6px;height:6px;background:#2a1b12}
-#m-menu{padding:8px 20px 16px;background:#FFFFFF;border-bottom:1px solid #EFE7E0}
-#m-menu a{display:block;padding:14px 0;border-bottom:1px solid #E7DCD3;color:#2A1B12;font-size:15px}
-#m-menu a:last-child{border-bottom:0;color:#C2410C;font-weight:600}
+#ring{z-index:50;width:34px;height:34px;border:1px solid var(--accent);transition:width .2s,height .2s,background .2s}
+#dot{z-index:51;left:1px;top:1px;width:6px;height:6px;background:var(--ink)}
+#m-menu{padding:8px 20px 16px;background:var(--bg);border-bottom:1px solid var(--line-soft)}
+#m-menu a{display:block;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px}
+#m-menu a:last-child{border-bottom:0;color:var(--accent);font-weight:600}
 
 </style>
-<link rel="stylesheet" href="seasons.css?v=3ecbf04b">
-<link rel="stylesheet" href="motion.css?v=daa59811">
+<link rel="stylesheet" href="seasons.css?v=14a94429">
+<link rel="stylesheet" href="motion.css?v=00c5f6bb">
 </head>
 <body data-season-target="viewport">
 <div class="d">
-<div id="desk" class="grain" style="position: relative; background-color: #FFFFFF; color: #2A1B12; font-family: Inter, sans-serif; overflow: clip">
+<div id="desk" class="grain" style="position: relative; background-color: var(--bg); color: var(--ink); font-family: Inter, sans-serif; overflow: clip">
 
-<nav style="position: sticky; top: 0; z-index: 20; background: #FFFFFFd9; backdrop-filter: blur(12px); border-bottom: 1px solid #EFE7E0">
+<nav style="position: sticky; top: 0; z-index: 20; background: var(--bg-a85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line-soft)">
 <div class="in" style="height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap">
-<a href="#top" style="display: flex; align-items: center; gap: 12px; color: #2A1B12">
-<span style="width: 34px; height: 34px; border: 1px solid #C2410C; border-radius: 8px; display: grid; place-items: center; font: 700 14px 'Space Grotesk', sans-serif; color: #C2410C">VR</span>
-<span class="lbl" style="color: #2A1B12">vishal.r</span>
+<a href="#top" style="display: flex; align-items: center; gap: 12px; color: var(--ink)">
+<span style="width: 34px; height: 34px; border: 1px solid var(--accent); border-radius: 8px; display: grid; place-items: center; font: 700 14px 'Space Grotesk', sans-serif; color: var(--accent)">VR</span>
+<span class="lbl" style="color: var(--ink)">vishal.r</span>
 </a>
 <div style="display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
 <a href="#about" class="lbl">About</a>
@@ -61,27 +63,27 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <a href="#work" class="lbl">Work</a>
 <a href="#skills" class="lbl">Skills</a>
 <a href="#contact" class="lbl">Contact</a>
-<button type="button" class="fx" data-fx-toggle aria-pressed="true" aria-label="Turn seasonal effects off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.3-.9-.9-3.3M20.4 13.6l-3.3.9.9 3.3M6 17.8l.9-3.3-3.3-.9M18 6.2l-.9 3.3 3.3.9"/></svg></button>
-<a href="Vishal-R-Resume.pdf" class="btn" style="min-height: 40px; padding: 0 16px; border: 1px solid #C2410C; color: #C2410C; font-size: 13px">Resume</a>
+<button type="button" class="fx tt" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button><button type="button" class="fx" data-fx-toggle aria-pressed="true" aria-label="Turn seasonal effects off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.3-.9-.9-3.3M20.4 13.6l-3.3.9.9 3.3M6 17.8l.9-3.3-3.3-.9M18 6.2l-.9 3.3 3.3.9"/></svg></button>
+<a href="Vishal-R-Resume.pdf" class="btn" style="min-height: 40px; padding: 0 16px; border: 1px solid var(--accent); color: var(--accent); font-size: 13px">Resume</a>
 </div>
 </div>
 </nav>
 
-<section id="top" class="grid" style="position: relative; border-bottom: 1px solid #EFE7E0">
+<section id="top" class="grid" style="position: relative; border-bottom: 1px solid var(--line-soft)">
 <div style="position: absolute; right: -10%; top: -20%; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, #C2410C1f 0%, #C2410C00 62%); pointer-events: none"></div>
 <div class="in" style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 48px; align-items: end; padding-top: 72px; padding-bottom: 0">
 <div style="display: flex; flex-direction: column; gap: 28px; align-self: center; padding-bottom: 72px">
 <div style="display: flex; align-items: center; gap: 10px">
-<span style="width: 8px; height: 8px; border-radius: 50%; background: #C2410C; box-shadow: 0 0 12px #C2410C"></span>
+<span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-bg); box-shadow: 0 0 12px #C2410C"></span>
 <span class="lbl">Open to AI/ML &amp; SDE internships</span>
 </div>
 <h1 style="margin: 0; font: 700 128px/0.92 'Space Grotesk', sans-serif; letter-spacing: -0.045em">Vishal R</h1>
-<p style="margin: 0; max-width: 520px; font-size: 22px; line-height: 1.45; color: #5C4636">I build AI systems that ship: RAG pipelines, LLM apps and reliable backends.</p>
+<p style="margin: 0; max-width: 520px; font-size: 22px; line-height: 1.45; color: var(--ink-3)">I build AI systems that ship: RAG pipelines, LLM apps and reliable backends.</p>
 <div style="display: flex; gap: 14px; flex-wrap: wrap">
-<a href="#work" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">View projects</a>
-<a href="Vishal-R-Resume.pdf" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Download resume</a>
+<a href="#work" data-snowcap class="btn" style="background: var(--accent-bg); color: #FFFFFF">View projects</a>
+<a href="Vishal-R-Resume.pdf" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">Download resume</a>
 </div>
-<div style="display: flex; gap: 28px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid #E7DCD3">
+<div style="display: flex; gap: 28px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid var(--line)">
 <div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Based in</span><span style="font-size: 15px">Coimbatore, IN</span></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Studying</span><span style="font-size: 15px">B.E. CSE, class of 2027</span></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Focus</span><span style="font-size: 15px">LLMs, RAG, Python backends</span></div>
@@ -93,7 +95,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <g>
 </g>
 </svg>
-<div style="position: absolute; left: 50%; bottom: 0; width: 460px; height: 460px; transform: translateX(-50%); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 40% 30%, #D9561B 0%, #C2410C 55%, #A8380B 100%)">
+<div style="position: absolute; left: 50%; bottom: 0; width: 460px; height: 460px; transform: translateX(-50%); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 40% 30%, #D9561B 0%, var(--accent-bg) 55%, #A8380B 100%)">
 <img src="img/vishal.webp" alt="Vishal R in a navy suit and tie" style="position: absolute; left: 50%; bottom: 0; height: 560px; width: auto; transform: translateX(-50%); display: block">
 </div>
 <img src="img/vishal.webp" alt="" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0; height: 560px; width: auto; transform: translateX(-50%); display: block; clip-path: inset(0 0 calc(100% - 250px) 0)">
@@ -104,18 +106,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <section id="about" class="in" style="padding-top: 128px; padding-bottom: 128px; display: flex; flex-wrap: wrap; gap: 64px; align-items: start">
 <div style="flex: 1 1 100%; max-width: 820px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
 <h2 style="margin: 0; font: 600 48px/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Engineer first, student second. I like systems you can measure.</h2>
-<p style="margin: 0; font-size: 18px; line-height: 1.65; color: #5C4636">I'm a Computer Science Engineering student at Hindusthan Institute of Technology, Coimbatore, graduating in 2027. I build AI systems end to end: retrieval pipelines and LLM apps on the model side, typed and tested Python backends underneath, and 3D interfaces on top when a product needs one.</p>
-<p style="margin: 0; font-size: 18px; line-height: 1.65; color: #5C4636">Most recently I shipped a multi-tenant platform as a freelance engineer. I care about tests that pass, errors that go down and services that stay up.</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: #E7DCD3; border: 1px solid #E7DCD3; border-radius: 16px; overflow: hidden">
-<div style="background: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font: 600 32px 'Space Grotesk', sans-serif">2027</span><span class="lbl">Graduating</span></div>
-<div style="background: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font: 600 32px 'Space Grotesk', sans-serif">7.93</span><span class="lbl">CGPA</span></div>
-<div style="background: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font: 600 26px/1.25 'Space Grotesk', sans-serif">Freelance</span><span class="lbl">Engineer</span></div>
-<div style="background: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font: 600 32px 'Space Grotesk', sans-serif">3D + AI</span><span class="lbl">Focus</span></div>
+<p style="margin: 0; font-size: 18px; line-height: 1.65; color: var(--ink-3)">I'm a Computer Science Engineering student at Hindusthan Institute of Technology, Coimbatore, graduating in 2027. I build AI systems end to end: retrieval pipelines and LLM apps on the model side, typed and tested Python backends underneath, and 3D interfaces on top when a product needs one.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.65; color: var(--ink-3)">Most recently I shipped a multi-tenant platform as a freelance engineer. I care about tests that pass, errors that go down and services that stay up.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden">
+<div style="background: var(--bg); padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font: 600 32px 'Space Grotesk', sans-serif">2027</span><span class="lbl">Graduating</span></div>
+<div style="background: var(--bg); padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font: 600 32px 'Space Grotesk', sans-serif">7.93</span><span class="lbl">CGPA</span></div>
+<div style="background: var(--bg); padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font: 600 26px/1.25 'Space Grotesk', sans-serif">Freelance</span><span class="lbl">Engineer</span></div>
+<div style="background: var(--bg); padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font: 600 32px 'Space Grotesk', sans-serif">3D + AI</span><span class="lbl">Focus</span></div>
 </div>
 </div>
 </section>
 
-<section id="experience" style="border-top: 1px solid #EFE7E0; padding-top: 128px; padding-bottom: 128px">
+<section id="experience" style="border-top: 1px solid var(--line-soft); padding-top: 128px; padding-bottom: 128px">
 <div class="in" style="display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap">
 <div style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font: 600 48px/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Shipped to production.</h2></div>
@@ -125,31 +127,31 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <div style="display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <h3 style="margin: 0; font: 600 28px 'Space Grotesk', sans-serif">Freelance Software Engineer</h3>
-<p style="margin: 0; font-size: 17px; color: #5C4636">ELLIE, an AI-powered multi-tenant platform</p>
+<p style="margin: 0; font-size: 17px; color: var(--ink-3)">ELLIE, an AI-powered multi-tenant platform</p>
 </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px">
-<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid #C2410C"><span style="font: 700 88px/1 'Space Grotesk', sans-serif; letter-spacing: -0.04em; color: #C2410C">−40%</span><span style="font-size: 15px; color: #5C4636">serialization errors after adding Pydantic validation</span></div>
-<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid #D4C4B7"><span style="font: 700 88px/1 'Space Grotesk', sans-serif; letter-spacing: -0.04em">54</span><span style="font-size: 15px; color: #5C4636">Pytest suites guarding the backend</span></div>
-<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid #D4C4B7"><span style="font: 700 88px/1 'Space Grotesk', sans-serif; letter-spacing: -0.04em">CI/CD</span><span style="font-size: 15px; color: #5C4636">Docker, GitHub Actions and Prometheus monitoring</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid var(--accent)"><span style="font: 700 88px/1 'Space Grotesk', sans-serif; letter-spacing: -0.04em; color: var(--accent)">−40%</span><span style="font-size: 15px; color: var(--ink-3)">serialization errors after adding Pydantic validation</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line-btn)"><span style="font: 700 88px/1 'Space Grotesk', sans-serif; letter-spacing: -0.04em">54</span><span style="font-size: 15px; color: var(--ink-3)">Pytest suites guarding the backend</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line-btn)"><span style="font: 700 88px/1 'Space Grotesk', sans-serif; letter-spacing: -0.04em">CI/CD</span><span style="font-size: 15px; color: var(--ink-3)">Docker, GitHub Actions and Prometheus monitoring</span></div>
 </div>
-<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 40px; font-size: 16px; line-height: 1.55; color: #4A3628">
-<li style="display: flex; gap: 12px"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: #C2410C"></span>Built a FastAPI + PostgreSQL multi-tenant backend with role-based access control and JWT auth.</li>
-<li style="display: flex; gap: 12px"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: #C2410C"></span>Introduced Pydantic validation at every boundary, cutting serialization errors by 40%.</li>
-<li style="display: flex; gap: 12px"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: #C2410C"></span>Wrote 54 Pytest suites covering tenancy, auth and business logic.</li>
-<li style="display: flex; gap: 12px"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: #C2410C"></span>Containerised with Docker, shipped through GitHub Actions CI/CD, monitored with Prometheus.</li>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 40px; font-size: 16px; line-height: 1.55; color: var(--ink-2)">
+<li style="display: flex; gap: 12px"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: var(--accent-bg)"></span>Built a FastAPI + PostgreSQL multi-tenant backend with role-based access control and JWT auth.</li>
+<li style="display: flex; gap: 12px"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: var(--accent-bg)"></span>Introduced Pydantic validation at every boundary, cutting serialization errors by 40%.</li>
+<li style="display: flex; gap: 12px"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: var(--accent-bg)"></span>Wrote 54 Pytest suites covering tenancy, auth and business logic.</li>
+<li style="display: flex; gap: 12px"><span aria-hidden="true" style="flex: none; width: 6px; height: 6px; margin-top: 9px; border-radius: 50%; background: var(--accent-bg)"></span>Containerised with Docker, shipped through GitHub Actions CI/CD, monitored with Prometheus.</li>
 </ul>
 <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Pydantic</span><span class="chip">RBAC + JWT</span><span class="chip">Pytest</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">Prometheus</span></div>
 </article>
 </div>
 </section>
 
-<section id="work" style="border-top: 1px solid #EFE7E0; padding-top: 128px; padding-bottom: 128px">
+<section id="work" style="border-top: 1px solid var(--line-soft); padding-top: 128px; padding-bottom: 128px">
 <div class="in" style="display: flex; flex-direction: column; gap: 40px; position: relative">
 <div style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font: 600 48px/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Two systems, end to end.</h2></div>
 
 <article class="card" style="overflow: hidden; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr))">
-<div class="grid" style="position: relative; min-height: 520px; background-color: #FBF8F5; border-right: 1px solid #E7DCD3">
+<div class="grid" style="position: relative; min-height: 520px; background-color: var(--panel); border-right: 1px solid var(--line)">
 <div style="position: absolute; left: 50%; top: 52%; width: 420px; height: 420px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #C2410C26 0%, #C2410C00 65%)"></div>
 <svg viewBox="70 110 260 275" style="position: absolute; left: 50%; top: 47%; width: 64%; max-width: 360px; transform: translate(-50%, -50%)" role="img" aria-label="Illustrated avatar signing with both hands raised while pose tracking marks its joints">
 <ellipse cx="200" cy="374" rx="120" ry="7" fill="#2A1B12" fill-opacity="0.08"></ellipse>
@@ -174,25 +176,25 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <g stroke="#C2410C" stroke-width="1.5" stroke-dasharray="3 3" fill="none"><rect x="94" y="128" width="58" height="76" rx="10"></rect><rect x="248" y="148" width="46" height="70" rx="10"></rect></g>
 <g fill="#C2410C" font-family="JetBrains Mono, monospace" font-size="10"><text x="94" y="122">right hand</text><text x="248" y="142">left hand</text></g>
 </svg>
-<span class="lbl" style="position: absolute; left: 20px; top: 18px; font-size: 11px; color: #C2410C">Illustrated preview</span>
+<span class="lbl" style="position: absolute; left: 20px; top: 18px; font-size: 11px; color: var(--accent)">Illustrated preview</span>
 <span class="lbl" style="position: absolute; right: 20px; top: 18px; font-size: 11px">Drag to rotate</span>
-<div style="position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 1px solid #DDD0C5; border-radius: 14px; background: #FFFFFFe6">
+<div style="position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--bg-a90)">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
-<div style="display: flex; gap: 3px; align-items: center; height: 20px"><span style="width: 3px; height: 8px; background: #C2410C; border-radius: 2px"></span><span style="width: 3px; height: 16px; background: #C2410C; border-radius: 2px"></span><span style="width: 3px; height: 11px; background: #C2410C; border-radius: 2px"></span><span style="width: 3px; height: 19px; background: #C2410C; border-radius: 2px"></span><span style="width: 3px; height: 7px; background: #C2410C; border-radius: 2px"></span><span style="width: 3px; height: 13px; background: #C2410C; border-radius: 2px"></span></div>
-<span style="font-size: 14px; color: #7A6354">Good <span style="color: #FFFFFF; background: #C2410C; border-radius: 6px; padding: 2px 8px">morning</span> how are you?</span><span class="lbl" style="margin-left: auto; font-size: 12px">Signing word 2 of 5</span>
+<div style="display: flex; gap: 3px; align-items: center; height: 20px"><span style="width: 3px; height: 8px; background: var(--accent-bg); border-radius: 2px"></span><span style="width: 3px; height: 16px; background: var(--accent-bg); border-radius: 2px"></span><span style="width: 3px; height: 11px; background: var(--accent-bg); border-radius: 2px"></span><span style="width: 3px; height: 19px; background: var(--accent-bg); border-radius: 2px"></span><span style="width: 3px; height: 7px; background: var(--accent-bg); border-radius: 2px"></span><span style="width: 3px; height: 13px; background: var(--accent-bg); border-radius: 2px"></span></div>
+<span style="font-size: 14px; color: var(--ink-4)">Good <span style="color: #FFFFFF; background: var(--accent-bg); border-radius: 6px; padding: 2px 8px">morning</span> how are you?</span><span class="lbl" style="margin-left: auto; font-size: 12px">Signing word 2 of 5</span>
 </div>
 </div>
 <div style="padding: 44px; display: flex; flex-direction: column; gap: 22px">
 <h3 style="margin: 0; font: 600 44px/1.05 'Space Grotesk', sans-serif; letter-spacing: -0.03em">SYNC AI</h3>
-<p style="margin: 0; font-size: 19px; color: #2A1B12">Speech to 3D sign-language translation.</p>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #5C4636">Spoken words go in, a 3D avatar signs them back in Indian Sign Language. Claude handles the language step, React Three Fiber drives the avatar in the browser.</p>
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 16px; border: 1px dashed #DDD0C5; border-radius: 14px">
-<span class="chip">Speech</span><span class="lbl" aria-hidden="true">→</span><span class="chip">Transcript</span><span class="lbl" aria-hidden="true">→</span><span class="chip" style="border-color: #F2B48C; color: #C2410C">Claude API</span><span class="lbl" aria-hidden="true">→</span><span class="chip">Sign sequence</span><span class="lbl" aria-hidden="true">→</span><span class="chip">R3F avatar</span>
+<p style="margin: 0; font-size: 19px; color: var(--ink)">Speech to 3D sign-language translation.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-3)">Spoken words go in, a 3D avatar signs them back in Indian Sign Language. Claude handles the language step, React Three Fiber drives the avatar in the browser.</p>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 16px; border: 1px dashed var(--line-strong); border-radius: 14px">
+<span class="chip">Speech</span><span class="lbl" aria-hidden="true">→</span><span class="chip">Transcript</span><span class="lbl" aria-hidden="true">→</span><span class="chip" style="border-color: var(--accent-soft); color: var(--accent)">Claude API</span><span class="lbl" aria-hidden="true">→</span><span class="chip">Sign sequence</span><span class="lbl" aria-hidden="true">→</span><span class="chip">R3F avatar</span>
 </div>
 <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip">Next.js</span><span class="chip">Three.js</span><span class="chip">React Three Fiber</span><span class="chip">Claude API</span></div>
 <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: auto">
-<a href="sync-ai.html" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
-<a href="https://github.com/akaza138/SYNC" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a>
+<a href="sync-ai.html" data-snowcap class="btn" style="background: var(--accent-bg); color: #FFFFFF">Read the case study</a>
+<a href="https://github.com/akaza138/SYNC" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">GitHub</a>
 
 </div>
 </div>
@@ -204,36 +206,36 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <h3 style="margin: 0; font: 600 40px/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Emmi: Live Handwriting Recognition</h3>
 </div>
 <div style="display: flex; flex-direction: column; gap: 20px">
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #5C4636">Draw a digit, letter or math symbol and watch the neural network recognise it, neuron by neuron. Or upload a photo of handwritten notes and Emmi reads them. The network is written from scratch in NumPy.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-3)">Draw a digit, letter or math symbol and watch the neural network recognise it, neuron by neuron. Or upload a photo of handwritten notes and Emmi reads them. The network is written from scratch in NumPy.</p>
 <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip">PyTorch</span><span class="chip">NumPy</span><span class="chip">ONNX Runtime</span><span class="chip">FastAPI</span><span class="chip">JavaScript / SVG</span></div>
-<div style="display: flex; gap: 12px; flex-wrap: wrap"><a href="emmi.html" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Live demo ↗</a></div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><a href="emmi.html" data-snowcap class="btn" style="background: var(--accent-bg); color: #FFFFFF">Read the case study</a><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">Live demo ↗</a></div>
 </div>
 </div>
-<div style="border: 1px solid #E7DCD3; border-radius: 16px; padding: 28px; background: #FBF8F5">
+<div style="border: 1px solid var(--line); border-radius: 16px; padding: 28px; background: var(--panel)">
 <div class="lbl" style="font-size: 11px; margin-bottom: 20px">How a drawing gets recognised</div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px">
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">01</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Draw</span><span style="font-size: 13px; color: #7A6354">digit, letter or symbol</span></div>
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">02</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Prepare</span><span style="font-size: 13px; color: #7A6354">match the training data</span></div>
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">03</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Input</span><span style="font-size: 13px; color: #7A6354">784 pixels</span></div>
-<div style="border: 1px solid #F2B48C; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: #C2410C0d"><span class="lbl" style="font-size: 11px; color: #C2410C">04</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Hidden</span><span style="font-size: 13px; color: #7A6354">192 neurons light up</span></div>
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">05</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Output</span><span style="font-size: 13px; color: #7A6354">60 possible characters</span></div>
-<div style="border: 1px solid #DDD0C5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">06</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Result</span><span style="font-size: 13px; color: #7A6354">shown as you write</span></div>
+<div style="border: 1px solid var(--line-strong); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">01</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Draw</span><span style="font-size: 13px; color: var(--ink-4)">digit, letter or symbol</span></div>
+<div style="border: 1px solid var(--line-strong); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">02</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Prepare</span><span style="font-size: 13px; color: var(--ink-4)">match the training data</span></div>
+<div style="border: 1px solid var(--line-strong); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">03</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Input</span><span style="font-size: 13px; color: var(--ink-4)">784 pixels</span></div>
+<div style="border: 1px solid var(--accent-soft); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: #C2410C0d"><span class="lbl" style="font-size: 11px; color: var(--accent)">04</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Hidden</span><span style="font-size: 13px; color: var(--ink-4)">192 neurons light up</span></div>
+<div style="border: 1px solid var(--line-strong); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">05</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Output</span><span style="font-size: 13px; color: var(--ink-4)">60 possible characters</span></div>
+<div style="border: 1px solid var(--line-strong); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span class="lbl" style="font-size: 12px; font-family: 'JetBrains Mono', monospace">06</span><span style="font: 600 17px 'Space Grotesk', sans-serif">Result</span><span style="font-size: 13px; color: var(--ink-4)">shown as you write</span></div>
 </div>
-<div style="height: 1px; margin-top: 20px; background: linear-gradient(90deg, #DDD0C5, #C2410C 60%, #DDD0C5)"></div>
+<div style="height: 1px; margin-top: 20px; background: linear-gradient(90deg, var(--line-strong), var(--accent-bg) 60%, var(--line-strong))"></div>
 </div>
 </article>
 </div>
 </section>
 
-<section id="skills" style="border-top: 1px solid #EFE7E0; padding-top: 128px; padding-bottom: 128px">
+<section id="skills" style="border-top: 1px solid var(--line-soft); padding-top: 128px; padding-bottom: 128px">
 <div class="in" style="display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font: 600 48px/1.08 'Space Grotesk', sans-serif; letter-spacing: -0.03em">The stack I reach for.</h2></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1px; background: #E7DCD3; border: 1px solid #E7DCD3; border-radius: 20px; overflow: hidden">
-<div style="background: #FFFFFF; padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: #C2410C">LLMs &amp; Agents</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">Claude API</span><span class="chip">LangChain</span><span class="chip">LangGraph</span><span class="chip">DSPy</span><span class="chip">RAG</span></div></div>
-<div style="background: #FFFFFF; padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: #C2410C">ML</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">PyTorch</span><span class="chip">Hugging Face</span></div></div>
-<div style="background: #FFFFFF; padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: #C2410C">Backend</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Redis</span><span class="chip">Celery</span></div></div>
-<div style="background: #FFFFFF; padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: #C2410C">DevOps</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">AWS</span><span class="chip">Prometheus</span></div></div>
-<div style="background: #FFFFFF; padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: #C2410C">Frontend / 3D</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">Next.js</span><span class="chip">Three.js</span><span class="chip">R3F</span></div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden">
+<div style="background: var(--bg); padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: var(--accent)">LLMs &amp; Agents</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">Claude API</span><span class="chip">LangChain</span><span class="chip">LangGraph</span><span class="chip">DSPy</span><span class="chip">RAG</span></div></div>
+<div style="background: var(--bg); padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: var(--accent)">ML</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">PyTorch</span><span class="chip">Hugging Face</span></div></div>
+<div style="background: var(--bg); padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: var(--accent)">Backend</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Redis</span><span class="chip">Celery</span></div></div>
+<div style="background: var(--bg); padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: var(--accent)">DevOps</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">AWS</span><span class="chip">Prometheus</span></div></div>
+<div style="background: var(--bg); padding: 28px; display: flex; flex-direction: column; gap: 18px"><span class="lbl" style="color: var(--accent)">Frontend / 3D</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip">Next.js</span><span class="chip">Three.js</span><span class="chip">R3F</span></div></div>
 </div>
 </div>
 </section>
@@ -242,36 +244,36 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <div data-snowcap class="card" style="padding: 36px 40px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <h3 style="margin: 0; font: 600 26px 'Space Grotesk', sans-serif">B.E. Computer Science Engineering</h3>
-<p style="margin: 0; font-size: 16px; color: #5C4636">Hindusthan Institute of Technology, Coimbatore</p>
+<p style="margin: 0; font-size: 16px; color: var(--ink-3)">Hindusthan Institute of Technology, Coimbatore</p>
 </div>
 <div style="display: flex; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Graduating</span><span style="font: 600 28px 'Space Grotesk', sans-serif">2027</span></div>
-<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">CGPA</span><span style="font: 600 28px 'Space Grotesk', sans-serif; color: #C2410C">7.93</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">CGPA</span><span style="font: 600 28px 'Space Grotesk', sans-serif; color: var(--accent)">7.93</span></div>
 </div>
 </div>
 </section>
 
-<section id="contact" class="grid" style="border-top: 1px solid #EFE7E0; padding-top: 128px; padding-bottom: 128px">
+<section id="contact" class="grid" style="border-top: 1px solid var(--line-soft); padding-top: 128px; padding-bottom: 128px">
 <div class="in" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 64px">
 <div style="display: flex; flex-direction: column; gap: 28px">
 <h2 style="margin: 0; font: 600 64px/1 'Space Grotesk', sans-serif; letter-spacing: -0.04em">Let's build something that ships.</h2>
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #5C4636">Hiring for an AI/ML or SDE internship? I reply within a day.</p>
-<div style="display: flex; flex-direction: column; border-top: 1px solid #E7DCD3">
-<a href="https://github.com/akaza138" style="display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid #E7DCD3; color: #2A1B12"><span class="lbl">GitHub</span><span>github.com/akaza138 ↗</span></a>
-<a href="https://linkedin.com/in/vishal-r-a2795a2a2" style="display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid #E7DCD3; color: #2A1B12"><span class="lbl">LinkedIn</span><span>in/vishal-r ↗</span></a>
-<a href="mailto:vishal632005@gmail.com" style="display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid #E7DCD3; color: #2A1B12"><span class="lbl">Email</span><span>vishal632005@gmail.com ↗</span></a>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-3)">Hiring for an AI/ML or SDE internship? I reply within a day.</p>
+<div style="display: flex; flex-direction: column; border-top: 1px solid var(--line)">
+<a href="https://github.com/akaza138" style="display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--line); color: var(--ink)"><span class="lbl">GitHub</span><span>github.com/akaza138 ↗</span></a>
+<a href="https://linkedin.com/in/vishal-r-a2795a2a2" style="display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--line); color: var(--ink)"><span class="lbl">LinkedIn</span><span>in/vishal-r ↗</span></a>
+<a href="mailto:vishal632005@gmail.com" style="display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--line); color: var(--ink)"><span class="lbl">Email</span><span>vishal632005@gmail.com ↗</span></a>
 </div>
 </div>
 <form data-contact data-snowcap class="card" style="padding: 36px; display: flex; flex-direction: column; gap: 20px">
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Name</span><input name="name" autocomplete="name" required type="text" placeholder="Your name"></label>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Email</span><input name="email" autocomplete="email" required type="email" placeholder="you@company.com"></label>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Message</span><textarea name="message" required rows="5" placeholder="What are you building?"></textarea></label>
-<button type="submit" data-snowcap class="btn" style="border: 0; background: #C2410C; color: #FFFFFF; justify-content: center">Send message</button>
+<button type="submit" data-snowcap class="btn" style="border: 0; background: var(--accent-bg); color: #FFFFFF; justify-content: center">Send message</button>
 </form>
 </div>
 </section>
 
-<footer class="in" style="padding-top: 32px; padding-bottom: 40px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid #EFE7E0">
+<footer class="in" style="padding-top: 32px; padding-bottom: 40px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line-soft)">
 <span class="lbl">© 2026 Vishal R</span>
 <span class="lbl">Coimbatore, India (IST)</span>
 <a href="#top" class="lbl">Back to top</a>
@@ -282,29 +284,29 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <div id="ring" aria-hidden="true"></div><div id="dot" aria-hidden="true"></div>
 </div>
 <div class="m">
-<div style="width: 100%; box-sizing: border-box; background: #FFFFFF; color: #2A1B12; font-family: Inter, sans-serif; overflow: hidden; background-image: radial-gradient(#2A1B120f 1px, transparent 1px); background-size: 3px 3px">
+<div style="width: 100%; box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: Inter, sans-serif; overflow: hidden; background-image: radial-gradient(var(--grain) 1px, transparent 1px); background-size: 3px 3px">
 
-<nav style="height: 60px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #EFE7E0; background: #FFFFFFe6">
-<span style="display: flex; align-items: center; gap: 10px"><span style="width: 30px; height: 30px; border: 1px solid #C2410C; border-radius: 7px; display: grid; place-items: center; font: 700 12px 'Space Grotesk', sans-serif; color: #C2410C">VR</span><span class="lbl" style="color: #2A1B12">vishal.r</span></span>
-<span style="display: flex; gap: 8px"><button type="button" class="fx" data-fx-toggle aria-pressed="true" aria-label="Turn seasonal effects off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.3-.9-.9-3.3M20.4 13.6l-3.3.9.9 3.3M6 17.8l.9-3.3-3.3-.9M18 6.2l-.9 3.3 3.3.9"/></svg></button><button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="m-menu" id="m-burger" style="width: 44px; height: 44px; border: 1px solid #DDD0C5; border-radius: 12px; background: transparent; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B12" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg></button></span>
+<nav style="height: 60px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line-soft); background: var(--bg-a90)">
+<span style="display: flex; align-items: center; gap: 10px"><span style="width: 30px; height: 30px; border: 1px solid var(--accent); border-radius: 7px; display: grid; place-items: center; font: 700 12px 'Space Grotesk', sans-serif; color: var(--accent)">VR</span><span class="lbl" style="color: var(--ink)">vishal.r</span></span>
+<span style="display: flex; gap: 8px"><button type="button" class="fx tt" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button><button type="button" class="fx" data-fx-toggle aria-pressed="true" aria-label="Turn seasonal effects off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.3-.9-.9-3.3M20.4 13.6l-3.3.9.9 3.3M6 17.8l.9-3.3-3.3-.9M18 6.2l-.9 3.3 3.3.9"/></svg></button><button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="m-menu" id="m-burger" style="width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 12px; background: transparent; color: var(--ink); display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg></button></span>
 </nav>
 <div id="m-menu" hidden><a href="#m-about">About</a><a href="#m-experience">Experience</a><a href="#m-work">Work</a><a href="#m-skills">Skills</a><a href="#m-contact">Contact</a><a href="Vishal-R-Resume.pdf">Resume</a></div>
 
-<section id="m-top" style="padding: 36px 20px 44px; display: flex; flex-direction: column; gap: 22px; border-bottom: 1px solid #EFE7E0; background-image: linear-gradient(#2A1B120a 1px, transparent 1px), linear-gradient(90deg, #2A1B120a 1px, transparent 1px); background-size: 48px 48px">
+<section id="m-top" style="padding: 36px 20px 44px; display: flex; flex-direction: column; gap: 22px; border-bottom: 1px solid var(--line-soft); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 48px 48px">
 <figure style="margin: 0 -20px; position: relative; height: 360px; overflow: hidden">
 <svg viewBox="0 0 520 520" style="position: absolute; left: 50%; top: 60px; width: 330px; height: 330px; transform: translateX(-50%); opacity: 0.6" role="img" aria-label="Sculpture of glowing connected nodes">
 </svg>
-<div style="position: absolute; left: 50%; bottom: 0; width: 280px; height: 280px; transform: translateX(-50%); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 40% 30%, #D9561B 0%, #C2410C 55%, #A8380B 100%)">
+<div style="position: absolute; left: 50%; bottom: 0; width: 280px; height: 280px; transform: translateX(-50%); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 40% 30%, #D9561B 0%, var(--accent-bg) 55%, #A8380B 100%)">
 <img src="img/vishal.webp" alt="Vishal R in a navy suit and tie" style="position: absolute; left: 50%; bottom: 0; height: 330px; width: auto; transform: translateX(-50%); display: block">
 </div>
 <img src="img/vishal.webp" alt="" aria-hidden="true" style="position: absolute; left: 50%; bottom: 0; height: 330px; width: auto; transform: translateX(-50%); display: block; clip-path: inset(0 0 calc(100% - 150px) 0)">
 </figure>
-<div style="display: flex; align-items: center; gap: 8px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #C2410C; box-shadow: 0 0 10px #C2410C"></span><span class="lbl">Open to AI/ML &amp; SDE internships</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent-bg); box-shadow: 0 0 10px #C2410C"></span><span class="lbl">Open to AI/ML &amp; SDE internships</span></div>
 <h1 style="margin: 0; font: 700 72px/0.92 'Space Grotesk', sans-serif; letter-spacing: -0.045em">Vishal R</h1>
-<p style="margin: 0; font-size: 18px; line-height: 1.45; color: #5C4636">I build AI systems that ship: RAG pipelines, LLM apps and reliable backends.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.45; color: var(--ink-3)">I build AI systems that ship: RAG pipelines, LLM apps and reliable backends.</p>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<a href="#m-work" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">View projects</a>
-<a href="Vishal-R-Resume.pdf" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Download resume</a>
+<a href="#m-work" data-snowcap class="btn" style="background: var(--accent-bg); color: #FFFFFF">View projects</a>
+<a href="Vishal-R-Resume.pdf" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">Download resume</a>
 </div>
 </section>
 
@@ -312,30 +314,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <div style="display: flex; gap: 16px; align-items: center">
 <h2 class="h2" style="font-size: 28px">Engineer first. Systems you can measure.</h2>
 </div>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #5C4636">CSE student at Hindusthan Institute of Technology, Coimbatore. I build retrieval pipelines, LLM apps and tested Python backends, with 3D interfaces when a product needs one.</p>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #E7DCD3; border: 1px solid #E7DCD3; border-radius: 14px; overflow: hidden">
-<div style="background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font: 600 24px 'Space Grotesk', sans-serif">2027</span><span class="lbl">Graduating</span></div>
-<div style="background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font: 600 24px 'Space Grotesk', sans-serif">7.93</span><span class="lbl">CGPA</span></div>
-<div style="background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font: 600 24px 'Space Grotesk', sans-serif">Freelance</span><span class="lbl">Engineer</span></div>
-<div style="background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font: 600 24px 'Space Grotesk', sans-serif">3D + AI</span><span class="lbl">Focus</span></div>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-3)">CSE student at Hindusthan Institute of Technology, Coimbatore. I build retrieval pipelines, LLM apps and tested Python backends, with 3D interfaces when a product needs one.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden">
+<div style="background: var(--bg); padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font: 600 24px 'Space Grotesk', sans-serif">2027</span><span class="lbl">Graduating</span></div>
+<div style="background: var(--bg); padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font: 600 24px 'Space Grotesk', sans-serif">7.93</span><span class="lbl">CGPA</span></div>
+<div style="background: var(--bg); padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font: 600 24px 'Space Grotesk', sans-serif">Freelance</span><span class="lbl">Engineer</span></div>
+<div style="background: var(--bg); padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font: 600 24px 'Space Grotesk', sans-serif">3D + AI</span><span class="lbl">Focus</span></div>
 </div>
 </section>
 
-<section id="m-experience" style="padding: 52px 20px; display: flex; flex-direction: column; gap: 20px; border-top: 1px solid #EFE7E0">
+<section id="m-experience" style="padding: 52px 20px; display: flex; flex-direction: column; gap: 20px; border-top: 1px solid var(--line-soft)">
 <div data-snowcap class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 20px">
-<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Feb – Apr 2026</span><h3 style="margin: 0; font: 600 21px 'Space Grotesk', sans-serif">Freelance Software Engineer</h3><span style="font-size: 14px; color: #5C4636">ELLIE, an AI-powered multi-tenant platform</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Feb – Apr 2026</span><h3 style="margin: 0; font: 600 21px 'Space Grotesk', sans-serif">Freelance Software Engineer</h3><span style="font-size: 14px; color: var(--ink-3)">ELLIE, an AI-powered multi-tenant platform</span></div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
-<div style="border-top: 1px solid #C2410C; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font: 700 44px/1 'Space Grotesk', sans-serif; color: #C2410C">−40%</span><span style="font-size: 13px; color: #5C4636">serialization errors</span></div>
-<div style="border-top: 1px solid #D4C4B7; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font: 700 44px/1 'Space Grotesk', sans-serif">54</span><span style="font-size: 13px; color: #5C4636">Pytest suites</span></div>
+<div style="border-top: 1px solid var(--accent); padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font: 700 44px/1 'Space Grotesk', sans-serif; color: var(--accent)">−40%</span><span style="font-size: 13px; color: var(--ink-3)">serialization errors</span></div>
+<div style="border-top: 1px solid var(--line-btn); padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font: 700 44px/1 'Space Grotesk', sans-serif">54</span><span style="font-size: 13px; color: var(--ink-3)">Pytest suites</span></div>
 </div>
-<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4A3628">FastAPI + PostgreSQL multi-tenant backend with RBAC and JWT. Docker, GitHub Actions CI/CD and Prometheus monitoring.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-2)">FastAPI + PostgreSQL multi-tenant backend with RBAC and JWT. Docker, GitHub Actions CI/CD and Prometheus monitoring.</p>
 <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Pydantic</span><span class="chip">Docker</span></div>
 </div>
 </section>
 
-<section id="m-work" style="padding: 52px 20px; display: flex; flex-direction: column; gap: 20px; border-top: 1px solid #EFE7E0">
+<section id="m-work" style="padding: 52px 20px; display: flex; flex-direction: column; gap: 20px; border-top: 1px solid var(--line-soft)">
 <article class="card" style="overflow: hidden">
-<div style="position: relative; height: 240px; background: #FBF8F5; border-bottom: 1px solid #E7DCD3; background-image: linear-gradient(#2A1B120a 1px, transparent 1px), linear-gradient(90deg, #2A1B120a 1px, transparent 1px); background-size: 40px 40px">
+<div style="position: relative; height: 240px; background: var(--panel); border-bottom: 1px solid var(--line); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 40px 40px">
 <svg viewBox="70 110 260 275" style="position: absolute; left: 50%; top: 56%; width: 190px; transform: translate(-50%, -50%)" role="img" aria-label="Illustrated avatar signing with both hands raised while pose tracking marks its joints">
 <ellipse cx="200" cy="374" rx="120" ry="7" fill="#2A1B12" fill-opacity="0.08"></ellipse>
 <path d="M112 380 C112 318 140 282 200 280 C260 282 288 318 288 380 Z" fill="#C2410C"></path>
@@ -359,31 +361,31 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <g stroke="#C2410C" stroke-width="1.5" stroke-dasharray="3 3" fill="none"><rect x="94" y="128" width="58" height="76" rx="10"></rect><rect x="248" y="148" width="46" height="70" rx="10"></rect></g>
 <g fill="#C2410C" font-family="JetBrains Mono, monospace" font-size="10"><text x="94" y="122">right hand</text><text x="248" y="142">left hand</text></g>
 </svg>
-<span class="lbl" style="position: absolute; left: 14px; top: 12px; font-size: 10px; color: #C2410C">Illustrated preview</span>
+<span class="lbl" style="position: absolute; left: 14px; top: 12px; font-size: 10px; color: var(--accent)">Illustrated preview</span>
 </div>
 <div style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
 <h3 style="margin: 0; font: 600 28px 'Space Grotesk', sans-serif">SYNC AI</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5C4636">Speech to 3D sign-language translation. Claude handles language, React Three Fiber drives the avatar.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-3)">Speech to 3D sign-language translation. Claude handles language, React Three Fiber drives the avatar.</p>
 <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Next.js</span><span class="chip">Three.js</span><span class="chip">R3F</span><span class="chip">Claude API</span></div>
-<a href="sync-ai.html" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
-<a href="https://github.com/akaza138/SYNC" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a>
+<a href="sync-ai.html" data-snowcap class="btn" style="background: var(--accent-bg); color: #FFFFFF">Read the case study</a>
+<a href="https://github.com/akaza138/SYNC" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">GitHub</a>
 </div>
 </article>
 <article data-snowcap class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
 <h3 style="margin: 0; font: 600 24px/1.15 'Space Grotesk', sans-serif">Emmi: Live Handwriting Recognition</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5C4636">Draw a character and watch the neural network recognise it, neuron by neuron. Or upload a photo of your notes.</p>
-<div style="display: flex; flex-direction: column; gap: 0; border: 1px solid #E7DCD3; border-radius: 12px; overflow: hidden">
-<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #E7DCD3"><span style="font: 600 14px 'Space Grotesk', sans-serif">Draw → Prepare → Input</span><span class="lbl">01–03</span></div>
-<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #E7DCD3; background: #C2410C0d"><span style="font: 600 14px 'Space Grotesk', sans-serif; color: #C2410C">Hidden: 192 neurons</span><span class="lbl">04</span></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-3)">Draw a character and watch the neural network recognise it, neuron by neuron. Or upload a photo of your notes.</p>
+<div style="display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden">
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line)"><span style="font: 600 14px 'Space Grotesk', sans-serif">Draw → Prepare → Input</span><span class="lbl">01–03</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #C2410C0d"><span style="font: 600 14px 'Space Grotesk', sans-serif; color: var(--accent)">Hidden: 192 neurons</span><span class="lbl">04</span></div>
 <div style="display: flex; justify-content: space-between; padding: 10px 14px"><span style="font: 600 14px 'Space Grotesk', sans-serif">Output → Result</span><span class="lbl">05–06</span></div>
 </div>
 <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">PyTorch</span><span class="chip">NumPy</span><span class="chip">ONNX</span><span class="chip">FastAPI</span></div>
-<a href="emmi.html" data-snowcap class="btn" style="background: #C2410C; color: #FFFFFF">Read the case study</a>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="border: 1px solid #D4C4B7; color: #2A1B12">Demo ↗</a></div>
+<a href="emmi.html" data-snowcap class="btn" style="background: var(--accent-bg); color: #FFFFFF">Read the case study</a>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">Demo ↗</a></div>
 </article>
 </section>
 
-<section id="m-skills" style="padding: 52px 20px; display: flex; flex-direction: column; gap: 16px; border-top: 1px solid #EFE7E0">
+<section id="m-skills" style="padding: 52px 20px; display: flex; flex-direction: column; gap: 16px; border-top: 1px solid var(--line-soft)">
 <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">LLMs &amp; Agents</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Claude API</span><span class="chip">LangChain</span><span class="chip">LangGraph</span><span class="chip">DSPy</span><span class="chip">RAG</span></div></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">ML</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">PyTorch</span><span class="chip">Hugging Face</span></div></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Backend</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Redis</span><span class="chip">Celery</span></div></div>
@@ -394,29 +396,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <section style="padding: 0 20px 52px">
 <div data-snowcap class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 8px">
 <h3 style="margin: 0; font: 600 19px 'Space Grotesk', sans-serif">B.E. Computer Science Engineering</h3>
-<span style="font-size: 14px; color: #5C4636">Hindusthan Institute of Technology, Coimbatore</span>
+<span style="font-size: 14px; color: var(--ink-3)">Hindusthan Institute of Technology, Coimbatore</span>
 <span class="lbl" style="margin-top: 6px">Graduating 2027, CGPA 7.93</span>
 </div>
 </section>
 
-<section id="m-contact" style="padding: 52px 20px; display: flex; flex-direction: column; gap: 18px; border-top: 1px solid #EFE7E0">
+<section id="m-contact" style="padding: 52px 20px; display: flex; flex-direction: column; gap: 18px; border-top: 1px solid var(--line-soft)">
 <h2 class="h2" style="font-size: 36px">Let's build something that ships.</h2>
 <form data-contact style="display: flex; flex-direction: column; gap: 18px">
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Email</span><input name="email" autocomplete="email" required type="email" placeholder="you@company.com" style="background: #FFFFFF; border: 1px solid #DDD0C5; border-radius: 12px; color: #2A1B12; font: 15px Inter, sans-serif; padding: 13px 14px"></label>
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Message</span><textarea name="message" required rows="3" placeholder="What are you building?" style="background: #FFFFFF; border: 1px solid #DDD0C5; border-radius: 12px; color: #2A1B12; font: 15px Inter, sans-serif; padding: 13px 14px"></textarea></label>
-<button type="submit" data-snowcap class="btn" style="border: 0; background: #C2410C; color: #FFFFFF">Send message</button>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Email</span><input name="email" autocomplete="email" required type="email" placeholder="you@company.com" style="background: var(--bg); border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); font: 15px Inter, sans-serif; padding: 13px 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Message</span><textarea name="message" required rows="3" placeholder="What are you building?" style="background: var(--bg); border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); font: 15px Inter, sans-serif; padding: 13px 14px"></textarea></label>
+<button type="submit" data-snowcap class="btn" style="border: 0; background: var(--accent-bg); color: #FFFFFF">Send message</button>
 </form>
-<div style="display: flex; flex-direction: column; border-top: 1px solid #E7DCD3">
-<a href="https://github.com/akaza138" style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #E7DCD3; color: #2A1B12; font-size: 14px"><span class="lbl">GitHub</span>akaza138 ↗</a>
-<a href="https://linkedin.com/in/vishal-r-a2795a2a2" style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #E7DCD3; color: #2A1B12; font-size: 14px"><span class="lbl">LinkedIn</span>in/vishal-r ↗</a>
-<a href="mailto:vishal632005@gmail.com" style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #E7DCD3; color: #2A1B12; font-size: 14px"><span class="lbl">Email</span>vishal632005@gmail.com ↗</a>
+<div style="display: flex; flex-direction: column; border-top: 1px solid var(--line)">
+<a href="https://github.com/akaza138" style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 14px"><span class="lbl">GitHub</span>akaza138 ↗</a>
+<a href="https://linkedin.com/in/vishal-r-a2795a2a2" style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 14px"><span class="lbl">LinkedIn</span>in/vishal-r ↗</a>
+<a href="mailto:vishal632005@gmail.com" style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 14px"><span class="lbl">Email</span>vishal632005@gmail.com ↗</a>
 </div>
 <span class="lbl" style="padding-top: 20px">© 2026 Vishal R</span>
 </section>
 </div>
 </div>
-<script src="site.js?v=fe0a5c73"></script>
-<script src="motion.js?v=8ac47f6d"></script>
+<script src="theme.js?v=bf86002b"></script>
+<script src="site.js?v=63dc6a85"></script>
+<script src="motion.js?v=51c5d8cb"></script>
 <script>
 // Seasonal effects load once the page is idle, so they never compete with first paint.
 addEventListener('load', () => {

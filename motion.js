@@ -161,17 +161,23 @@
     const T = out.map((p, i) => add('text', { x: p[0], y: p[1] + 6, 'text-anchor': 'middle', 'font-family': "'Space Grotesk', sans-serif", 'font-weight': 600, 'font-size': 18 }, OUT[i]));
     [['784 pixels', X + 90], ['192 hidden', 390], ['60 outputs', 590]].forEach(([s, x]) => add('text', { x, y: 372, 'text-anchor': 'middle', fill: '#C2410C', 'font-family': "'JetBrains Mono', monospace", 'font-size': 13 }, s));
     const clamp = v => Math.min(1, Math.max(0, v));
+    // neurons fade from the page background (--net-rgb, set per theme) to the accent as they fire
+    let base = [255, 255, 255];
+    const readBase = () => { const v = getComputedStyle(document.documentElement).getPropertyValue('--net-rgb').split(',').map(Number); if (v.length === 3 && !v.some(isNaN)) base = v; };
+    const heat = k => `rgb(${[194, 65, 12].map((c, j) => Math.round(base[j] + (c - base[j]) * k))})`;
+    readBase();
+    addEventListener('themechange', () => { readBase(); if (still) paint(0, 1e5); });
     const paint = (g, t) => { // t in ms: ink, then hidden layer, then outputs
       const [ch, rows] = GLYPHS[g], ink = rows.join(''), total = [...ink].filter(c => c === '#').length;
       let n = 0;
-      cells.forEach((c, i) => { const on = ink[i] === '#' && n++ / total < t / 1100; c.setAttribute('fill', on ? '#C2410C' : '#2A1B12'); c.setAttribute('fill-opacity', on ? 1 : 0.06); });
+      cells.forEach((c, i) => { const on = ink[i] === '#' && n++ / total < t / 1100; c.setAttribute('fill', on ? '#C2410C' : 'currentColor'); c.setAttribute('fill-opacity', on ? 1 : 0.06); });
       const h = hid.map((_, i) => clamp((t - 1200 - i * 60) / 400) * (0.15 + 0.85 * ((i * 5 + g * 7) % 9) / 8));
       const o = OUT.map((c, i) => clamp((t - 2200) / 500) * (c === ch ? 1 : 0.06 + 0.03 * ((i + g) % 4)));
       W1.forEach(w => w.el.setAttribute('stroke-opacity', 0.05 + 0.3 * h[w.k] * ((w.i + w.k) % 3 ? 0.4 : 1)));
       W2.forEach(w => w.el.setAttribute('stroke-opacity', 0.05 + 0.5 * h[w.i] * o[w.k]));
-      H.forEach((e, i) => e.setAttribute('fill', `rgb(${[255 - 61 * h[i], 255 - 190 * h[i], 255 - 243 * h[i]].map(Math.round)})`));
-      O.forEach((e, i) => e.setAttribute('fill', `rgb(${[255 - 61 * o[i], 255 - 190 * o[i], 255 - 243 * o[i]].map(Math.round)})`));
-      T.forEach((e, i) => e.setAttribute('fill', o[i] > 0.5 ? '#FFFFFF' : '#2A1B12'));
+      H.forEach((e, i) => e.setAttribute('fill', heat(h[i])));
+      O.forEach((e, i) => e.setAttribute('fill', heat(o[i])));
+      T.forEach((e, i) => e.setAttribute('fill', o[i] > 0.5 ? '#FFFFFF' : 'currentColor'));
     };
     paint(0, 1e5);
     if (!still) {

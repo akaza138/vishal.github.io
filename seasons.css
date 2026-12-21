@@ -4,7 +4,7 @@
 .season-fx-full{position:fixed;z-index:5}
 [data-snowcap]{position:relative}
 .snowcap{position:absolute;transform-origin:50% 100%;z-index:3;pointer-events:none;fill:#FFFFFF;filter:drop-shadow(0 1px 1.5px #2A1B1240) drop-shadow(0 0 .5px #2A1B1233)}
-.fx{visibility:hidden;width:40px;height:40px;padding:0;display:grid;place-items:center;border:1px solid #DDD0C5;border-radius:12px;background:transparent;color:#2A1B12;transition:color .2s,border-color .2s,opacity .2s}
-.fx:hover{color:#C2410C;border-color:#C2410C}
+.fx{visibility:hidden;width:40px;height:40px;padding:0;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:12px;background:transparent;color:var(--ink);transition:color .2s,border-color .2s,opacity .2s}
+.fx:hover{color:var(--accent);border-color:var(--accent)}
 .fx[aria-pressed=false]{opacity:.45}
 .m .fx{width:44px;height:44px}

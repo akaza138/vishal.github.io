@@ -1,0 +1,21 @@
+/* Colour tokens for light and dark themes (theme.js). Linked from every page, before the page's own styles. */
+:root{color-scheme:light;
+--bg:#FFFFFF;--bg-a85:#FFFFFFd9;--bg-a90:#FFFFFFe6;--card:#FCFAF8;--panel:#FBF8F5;
+--ink:#2A1B12;--ink-2:#4A3628;--ink-3:#5C4636;--ink-4:#7A6354;--ink-5:#806A5B;
+--line:#E7DCD3;--line-soft:#EFE7E0;--line-strong:#DDD0C5;--line-btn:#D4C4B7;
+--accent:#C2410C;--accent-hover:#9A3412;--accent-soft:#F2B48C;--accent-bg:#C2410C;--accent-bg-hover:#9A3412;
+--grid:#2A1B120a;--grain:#2A1B120f;--net-rgb:255,255,255}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#12100E;--bg-a85:#12100Ed9;--bg-a90:#12100Ee6;--card:#1A1613;--panel:#1C1714;
+--ink:#F3EAE2;--ink-2:#DCCBBE;--ink-3:#C0AC9D;--ink-4:#A38E7F;--ink-5:#9E8879;
+--line:#342A23;--line-soft:#29211C;--line-strong:#45382F;--line-btn:#57473C;
+--accent:#F0854A;--accent-hover:#FFAD7A;--accent-soft:#7A3A18;--accent-bg:#C2410C;--accent-bg-hover:#D9561B;
+--grid:#F3EAE20b;--grain:#F3EAE20d;--net-rgb:28,23,20}
+/* hand-drawn SVG: keep the hair dark against a dark panel, and draw the tracking guides in light ink */
+[data-theme=dark] svg [fill="#2A1B12"]{fill:#0A0705}
+[data-theme=dark] svg [stroke="#2A1B12"][stroke-opacity]{stroke:var(--ink)}
+[data-theme=dark] svg g[fill="#C2410C"] text{fill:var(--accent)}
+.tt{visibility:visible!important}
+.tt .sun,[data-theme=dark] .tt .moon{display:none}
+[data-theme=dark] .tt .sun{display:block}
+html.theme-swap *,html.theme-swap *::before{transition:background-color .35s,border-color .35s,color .35s,fill .35s!important}

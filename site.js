@@ -31,7 +31,7 @@
     const L = make(root, 'line', edges.length, { stroke: '#C2410C', 'stroke-width': 1 });
     const H = make(root, 'circle', pts.length, { fill: '#C2410C' });
     const N = make(root, 'circle', pts.length, {});
-    N.forEach((el, i) => put(el, { fill: hot[i] ? '#C2410C' : '#2A1B12' }));
+    N.forEach((el, i) => put(el, { fill: hot[i] ? '#C2410C' : 'currentColor' }));
     const S = make(root, 'circle', reduce.matches ? 0 : o.signals, { fill: '#C2410C', r: 3.4 });
     const sig = S.map((_, i) => ({ node: (i * 7) % pts.length, edge: -1, p: 0, v: 0.012 + (i % 4) * 0.004 }));
     const glow = pts.map(() => 0);
@@ -154,7 +154,7 @@
     const btn = f.querySelector('button[type="submit"]'), label = btn.textContent;
     const note = document.createElement('p');
     note.setAttribute('role', 'status');
-    note.style.cssText = 'margin:0;font-size:14px;line-height:1.5;color:#5C4636';
+    note.style.cssText = 'margin:0;font-size:14px;line-height:1.5;color:var(--ink-3)';
     note.hidden = true; f.append(note);
     const trap = document.createElement('input'); // hidden field that only bots fill in
     Object.assign(trap, { type: 'text', name: 'website2', tabIndex: -1, autocomplete: 'off' });
