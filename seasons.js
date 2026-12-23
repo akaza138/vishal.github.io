@@ -137,6 +137,7 @@
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
     const t = ts / 1000, up = season.id === 'diwali', damp = Math.pow(0.03, dt);
     ctx.clearRect(0, 0, W, H);
+    for (const P of piles) P.rect = P.el.getBoundingClientRect();
     if (on && !(still.matches && season.id === 'monsoon')) {
       for (const p of parts) {
         p.y += (up ? -p.v : p.v) * dt;
@@ -147,6 +148,7 @@
           p.vx *= damp; p.vy *= damp; p.ox += p.vx * dt; p.y += p.vy * dt;
         }
         if (up ? p.y < -20 : p.y > H + 20) spawn(p, false);
+        else if (piles.length && land(p.x + p.ox + Math.sin(t * p.f + p.ph) * p.sw, p.y, p.size)) spawn(p, false);
         draw(p, t);
       }
       stream(dt);
@@ -159,6 +161,7 @@
       }
     }
     ctx.globalAlpha = 1;
+    if (on && piles.length) { stepPiles(dt); drawPiles(); }
     if (running) raf = requestAnimationFrame(frame);
   }
 
@@ -183,6 +186,7 @@
     return d + ` C${w} ${pts[n][1] + 2} ${w + 1} ${h - 4} ${w} ${h} Q${w / 2} ${h - 3} 0 ${h}Z`;
   }
   function caps() {
+    makePiles();
     document.querySelectorAll('.snowcap').forEach(e => e.remove());
     if (!on || !season.snowcaps) return;
     for (const el of document.querySelectorAll('[data-snowcap]')) {
@@ -278,6 +282,119 @@
       }, 6000);
     });
   }
+
+  /* ---------- snow piles (like Claude's holiday input box) ---------- */
+  // Flakes that land on a [data-snowpile] element build up along its top edge as an uneven heap.
+  // Each heap carries a snowball: drag it (or nudge it with the mouse, or tap it), and it rolls,
+  // clears a track through the snow and grows from what it picks up. Snow keeps falling and
+  // slowly fills the track back in. Piles only work with the full-window canvas.
+  const COL = 3, MAXH = 10, MINH = 0.8, BALL = [13, 26];
+  let piles = [], drag = null, dragX = 0, eat = false;
+  function makePiles() {
+    const old = new Map(piles.map(P => [P.el, P]));
+    piles = on && full && season.snowpile
+      ? [...document.querySelectorAll(C.pileTargets || '[data-snowpile]')].filter(el => el.offsetWidth).map(el => {
+        const n = Math.ceil(el.offsetWidth / COL) + 1, prev = old.get(el);
+        if (prev && prev.h.length === n) return prev; // keep the snow through a resize that didn't change width
+        const h = new Float32Array(n);  // starts lightly snowed on, lumpy
+        for (let i = 0; i < n; i++) h[i] = 3.5 + 2 * Math.sin(i * 0.31 + Math.random() * 0.6) + Math.random() * 1.6;
+        return { el, h, rect: el.getBoundingClientRect(), b: { x: (n - 1) * COL * 0.86, r: BALL[0], vx: 0, rot: 0 } };
+      })
+      : [];
+  }
+  const ground = (P, x) => P.h[Math.max(0, Math.min(P.h.length - 1, Math.round(x / COL)))];
+  const ballXY = P => [P.rect.left + P.b.x, P.rect.top - ground(P, P.b.x) - P.b.r + 1.5];
+
+  // A flake at (x, y) settles if it reaches the heap's surface; it's added there and slumps sideways.
+  function land(x, y, size) {
+    for (const P of piles) {
+      const R = P.rect;
+      if (x < R.left || x > R.right || y < R.top - MAXH - 2 || y > R.top + 4) continue;
+      const i = Math.round((x - R.left) / COL), a = size * 0.45;
+      if (y < R.top - P.h[i]) return false;
+      for (let k = -2; k <= 2; k++) { const j = i + k; if (j >= 0 && j < P.h.length) P.h[j] = Math.min(MAXH, P.h[j] + a / (1 + k * k)); }
+      return true;
+    }
+    return false;
+  }
+
+  function stepPiles(dt) {
+    for (const P of piles) {
+      const h = P.h, b = P.b, n = h.length;
+      // Heaps slump: a column much taller than its neighbour sheds a little into it.
+      for (let i = 0; i < n - 1; i++) {
+        const d = h[i] - h[i + 1];
+        if (Math.abs(d) > 1.6) { const m = (d - Math.sign(d) * 1.6) * 0.2; h[i] -= m; h[i + 1] += m; }
+      }
+      if (!dt) continue;
+      const [cx, cy] = ballXY(P);
+      if (drag === P) b.vx = Math.max(-900, Math.min(900, (dragX - P.rect.left - b.x) * 12));
+      else if (Math.hypot(ptr.x - cx, ptr.y - cy) < b.r + 10) b.vx += Math.sign(cx - ptr.x || 1) * 700 * dt; // mouse nudges it
+      b.vx *= Math.pow(0.2, dt);         // snow is sticky: rolling friction
+      b.x += b.vx * dt;
+      const lo = b.r * 0.7, hi = (n - 1) * COL - b.r * 0.7; // may overhang the ends a little, like the original
+      if (b.x < lo || b.x > hi) { b.x = Math.max(lo, Math.min(hi, b.x)); b.vx *= -0.3; }
+      b.rot += b.vx * dt / b.r;
+      if (Math.abs(b.vx) > 6) { // clear a track under the ball and grow from what it scooped up
+        let got = 0;
+        const a = Math.max(0, Math.round((b.x - b.r * 0.6) / COL)), z = Math.min(n - 1, Math.round((b.x + b.r * 0.6) / COL));
+        for (let i = a; i <= z; i++) if (h[i] > MINH) { got += h[i] - MINH; h[i] = MINH; }
+        b.r = Math.min(BALL[1], b.r + got * 0.01);
+      }
+    }
+  }
+
+  function drawPiles() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    for (const P of piles) {
+      const R = P.rect, h = P.h, n = h.length;
+      if (R.bottom < -40 || R.top > H + 60) continue;
+      ctx.save();
+      ctx.fillStyle = dark ? '#ECEBE7' : '#FFFFFF';
+      ctx.shadowColor = dark ? 'rgba(0,0,0,.35)' : 'rgba(42,27,18,.28)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+      ctx.beginPath(); ctx.moveTo(R.left - 2, R.top + 3);
+      for (let i = 0; i < n; i++) {
+        const edge = Math.min(1, (i + 1) / 3, (n - i) / 3); // round off the two ends
+        ctx.lineTo(R.left + Math.min(i * COL, R.width), R.top - h[i] * edge);
+      }
+      ctx.lineTo(R.right + 2, R.top + 3); ctx.closePath(); ctx.fill();
+      // Snowball: soft shading, a contact shadow and a few flecks that turn as it rolls.
+      const b = P.b, [cx, cy] = ballXY(P);
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = dark ? 'rgba(0,0,0,.35)' : 'rgba(42,27,18,.12)';
+      ctx.beginPath(); ctx.ellipse(cx + 2, cy + b.r - 1, b.r * 0.8, 2.5, 0, 0, 6.28); ctx.fill();
+      const g = ctx.createRadialGradient(cx - b.r * 0.35, cy - b.r * 0.4, b.r * 0.1, cx, cy, b.r);
+      g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, dark ? '#CFCDC8' : '#DEDBD6');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, b.r, 0, 6.28); ctx.fill();
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,.25)' : 'rgba(42,27,18,.16)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = 'rgba(120,115,110,.35)';
+      for (let k = 0; k < 4; k++) {
+        const a = b.rot + k * 1.7, d = b.r * (0.35 + 0.12 * k);
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 0.9, 0, 6.28); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // Grab the ball with a mouse (or give it a push with a tap). Listening on window keeps the canvas
+  // click-through; preventDefault only when the press is on the ball, so text selection elsewhere is untouched.
+  addEventListener('pointerdown', e => {
+    for (const P of piles) {
+      const [cx, cy] = ballXY(P);
+      if (Math.hypot(e.clientX - cx, e.clientY - cy) > P.b.r + 6) continue;
+      e.preventDefault();
+      eat = true; // the press must not also click whatever is under the ball
+      if (e.pointerType === 'mouse') { drag = P; dragX = e.clientX; }
+      else P.b.vx += Math.sign(cx - e.clientX || 1) * 380;
+      return;
+    }
+  }, { capture: true });
+  addEventListener('pointermove', e => { if (drag) dragX = e.clientX; }, { passive: true });
+  addEventListener('pointerup', () => { drag = null; setTimeout(() => { eat = false; }); }); // click fires before this timeout
+  addEventListener('click', e => { if (eat) { e.preventDefault(); e.stopPropagation(); eat = false; } }, { capture: true });
+  addEventListener('pointercancel', () => { drag = null; });
+  // With motion off the canvas isn't redrawn every frame, so keep static heaps under their boxes.
+  addEventListener('scroll', () => { if (!running && piles.length) requestAnimationFrame(() => frame(0)); }, { passive: true });
 
   /* ---------- toggle (one in the desktop nav, one in the mobile nav) ---------- */
   const btns = document.querySelectorAll('[data-fx-toggle]');

@@ -18,6 +18,8 @@ window.SEASONS_CONFIG = {
   storageKey: 'seasonal-effects', // localStorage key for the on/off toggle
   // Winter: hovering any of these with a mouse caps it with snow and lets flakes fall from it.
   hoverTargets: '[data-snowcap], .btn, .chip',
+  // Winter: elements where landing snow piles up (the contact form's message box).
+  pileTargets: '[data-snowpile]',
   seasons: [
     {
       id: 'pongal', enabled: true,
@@ -32,7 +34,8 @@ window.SEASONS_CONFIG = {
       count: [40, 60], countMobile: [20, 25],
       duration: [9, 19], size: [2, 7], alpha: [0.5, 1],
       colors: ['#C9D4E0', '#DCE4EE', '#EEF2F7', '#FFFFFF'],
-      snowcaps: true
+      snowcaps: true,
+      snowpile: true  // snow builds up on [data-snowpile] elements, with a rollable snowball
     },
     {
       id: 'monsoon', enabled: true,

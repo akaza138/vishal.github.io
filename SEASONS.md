@@ -1,7 +1,7 @@
 # Seasonal effects
 
 A small, dependency-free effect layer for the hero: snow in winter, harvest leaves for Pongal,
-rain in the monsoon and rising diya lights for Diwali. About 5.8 KB gzipped, loaded only after the
+rain in the monsoon and rising diya lights for Diwali. About 8 KB gzipped, loaded only after the
 page is idle (see the small loader at the bottom of `index.html`).
 
 | File | What it does |
@@ -70,6 +70,13 @@ Add `?season=` to the URL:
   (if it doesn't have one) and keeps a thin stream of small flakes falling from its bottom edge until
   the pointer leaves, like LeetCode's winter theme. Which elements react is `hoverTargets` in the
   config.
+- Snow pile (winter, like Claude's holiday input box): flakes that land on a `data-snowpile`
+  element build up along its top edge as an uneven heap (up to 10px). A snowball sits on each heap:
+  drag it with the mouse (or tap it on touch, or just brush the mouse against it) and it rolls,
+  clears a track through the snow and grows as it picks snow up. Falling snow slowly fills the
+  track back in. It's on the contact form card (desktop) and the message box (mobile); add
+  `data-snowpile` to any element to give it one. Tune `MAXH`, `BALL` and friction at the top of the
+  "snow piles" block in `seasons.js`.
 - Pressing a permanent snow cap brushes it off in a burst of snow; it settles back after 6 seconds.
 - All of it is off with reduced motion (a pressed cap still disappears and comes back, without animation), and the canvas still never takes clicks: the pointer is read on
   `window`.

@@ -264,7 +264,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <a href="mailto:vishal632005@gmail.com" style="display: flex; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--line); color: var(--ink)"><span class="lbl">Email</span><span>vishal632005@gmail.com ↗</span></a>
 </div>
 </div>
-<form data-contact data-snowcap class="card" style="padding: 36px; display: flex; flex-direction: column; gap: 20px">
+<form data-contact data-snowpile class="card" style="padding: 36px; display: flex; flex-direction: column; gap: 20px">
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Name</span><input name="name" autocomplete="name" required type="text" placeholder="Your name"></label>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Email</span><input name="email" autocomplete="email" required type="email" placeholder="you@company.com"></label>
 <label style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Message</span><textarea name="message" required rows="5" placeholder="What are you building?"></textarea></label>
@@ -405,7 +405,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <h2 class="h2" style="font-size: 36px">Let's build something that ships.</h2>
 <form data-contact style="display: flex; flex-direction: column; gap: 18px">
 <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Email</span><input name="email" autocomplete="email" required type="email" placeholder="you@company.com" style="background: var(--bg); border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); font: 15px Inter, sans-serif; padding: 13px 14px"></label>
-<label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Message</span><textarea name="message" required rows="3" placeholder="What are you building?" style="background: var(--bg); border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); font: 15px Inter, sans-serif; padding: 13px 14px"></textarea></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Message</span><textarea data-snowpile name="message" required rows="3" placeholder="What are you building?" style="background: var(--bg); border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); font: 15px Inter, sans-serif; padding: 13px 14px"></textarea></label>
 <button type="submit" data-snowcap class="btn" style="border: 0; background: var(--accent-bg); color: #FFFFFF">Send message</button>
 </form>
 <div style="display: flex; flex-direction: column; border-top: 1px solid var(--line)">
@@ -423,7 +423,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <script>
 // Seasonal effects load once the page is idle, so they never compete with first paint.
 addEventListener('load', () => {
-  const go = () => ['seasons.config.js?v=de12c2e3', 'seasons.js?v=27d0ed45'].reduce((p, src) => p.then(() => new Promise(ok => {
+  const go = () => ['seasons.config.js?v=e152bf44', 'seasons.js?v=4701b651'].reduce((p, src) => p.then(() => new Promise(ok => {
     const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.body.append(s);
   })), Promise.resolve());
   'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 300);
