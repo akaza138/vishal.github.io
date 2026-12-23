@@ -19,14 +19,6 @@ page is idle (see the small loader at the bottom of `index.html`).
   of any page, add the toggle `<button data-fx-toggle ...>` to its nav, and set
   `data-season-target="viewport"` on `<body>`.
 
-## Winter snowfall
-
-Modelled on the [let-it-snow](https://github.com/ITlearning/claude-code-let-it-snow) plugin for
-Claude Code (MIT): three depth layers (far flakes small, faint and slow; near ones bigger and
-quicker), a density of 132 flakes per 1600×1000 of screen, a gentle sway, plain white flakes in the
-dark theme and white with a thin blue-grey rim in the light theme. Tune `density` and `layers` in
-the winter entry of `seasons.config.js`.
-
 ## Change season dates or turn one off
 
 Open `seasons.config.js` and edit the season's `ranges` or set `enabled: false`.
