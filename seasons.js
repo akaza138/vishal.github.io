@@ -48,7 +48,7 @@
   hero.append(cv);
   const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); });
   const ctx = cv.getContext('2d');
-  let W = 0, H = 0, parts = [];
+  let W = 0, H = 0, parts = [], dark = false;
 
   // Diya glow is drawn once to a small sprite and stamped, far cheaper than shadowBlur per frame.
   const glow = {};
@@ -70,6 +70,13 @@
     p.f = rnd([0.3, 0.8]);                // sway speed
     p.ox = p.vx = p.vy = 0;               // pointer push: offset and velocity
     p.rot = Math.random() * 6.28; p.leaf = id === 'pongal' && Math.random() < 0.6;
+    if (season.layers) { // depth layers: far flakes are small, faint and slow; near ones big and quick
+      let k = Math.random() * season.layers.reduce((s, L) => s + L.weight, 0), L = season.layers[0];
+      for (const l of season.layers) if ((k -= l.weight) < 0) { L = l; break; }
+      p.size = 2 * rnd(L.r); p.a = L.alpha; p.c = '#FFFFFF';
+      p.v = H / L.fall;                   // one screen height per `fall` seconds, whatever the screen
+      p.sw = L.swayPx * Math.min(1, W / 1600) + 4; p.f = Math.PI / L.sway; // full sway cycle: 2 × sway s
+    }
     if (id === 'diwali') p.y = first ? Math.random() * H : H + 10;
     else p.y = first ? Math.random() * H : -20;
     return p;
@@ -82,7 +89,9 @@
     W = full ? innerWidth : hero.clientWidth; H = full ? innerHeight : hero.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(rnd(small.matches ? season.countMobile : season.count));
+    const n = season.density // flakes per 1600×1000 of screen, so phones and big monitors look equally snowy
+      ? Math.max(18, Math.round(season.density * W * H / 1.6e6))
+      : Math.round(rnd(small.matches ? season.countMobile : season.count));
     parts = Array.from({ length: still.matches ? Math.round(n / 3) : n }, () => spawn({}, true));
     if (!running) frame(0);
   }
@@ -108,9 +117,9 @@
           ctx.beginPath(); ctx.ellipse(0, 0, p.size * 0.28, p.size * 1.3, 0, 0, 6.28); ctx.fill(); ctx.restore();
         } else { ctx.beginPath(); ctx.arc(x, p.y, p.size * 0.35, 0, 6.28); ctx.fill(); } // kolam dot
         break;
-      default: // snow: a faint rim keeps white flakes readable on the white hero
-        ctx.fillStyle = p.c; ctx.strokeStyle = 'rgba(110,130,160,.35)'; ctx.lineWidth = 0.6;
-        ctx.beginPath(); ctx.arc(x, p.y, p.size / 2, 0, 6.28); ctx.fill(); ctx.stroke();
+      default: // snow: plain white at night; in the light theme a thin blue-grey rim keeps it readable
+        ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(x, p.y, p.size / 2, 0, 6.28); ctx.fill();
+        if (!dark) { ctx.strokeStyle = '#90A9C1'; ctx.lineWidth = 0.6; ctx.stroke(); }
     }
   }
 
@@ -138,6 +147,7 @@
     const t = ts / 1000, up = season.id === 'diwali', damp = Math.pow(0.03, dt);
     ctx.clearRect(0, 0, W, H);
     for (const P of piles) P.rect = P.el.getBoundingClientRect();
+    dark = document.documentElement.dataset.theme === 'dark';
     if (on && !(still.matches && season.id === 'monsoon')) {
       for (const p of parts) {
         p.y += (up ? -p.v : p.v) * dt;
@@ -345,7 +355,6 @@
   }
 
   function drawPiles() {
-    const dark = document.documentElement.dataset.theme === 'dark';
     for (const P of piles) {
       const R = P.rect, h = P.h, n = h.length;
       if (R.bottom < -40 || R.top > H + 60) continue;

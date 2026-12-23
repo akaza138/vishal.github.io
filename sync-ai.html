@@ -130,7 +130,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <script>
 // Seasonal effects load once the page is idle, so they never compete with first paint.
 addEventListener('load', () => {
-  const go = () => ['seasons.config.js?v=e152bf44', 'seasons.js?v=4701b651'].reduce((p, src) => p.then(() => new Promise(ok => {
+  const go = () => ['seasons.config.js?v=a9375b53', 'seasons.js?v=bd015814'].reduce((p, src) => p.then(() => new Promise(ok => {
     const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.body.append(s);
   })), Promise.resolve());
   'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 300);

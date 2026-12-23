@@ -31,7 +31,15 @@ window.SEASONS_CONFIG = {
     {
       id: 'winter', enabled: true,
       ranges: [['12-01', '02-29']], // to the end of February, leap years included
-      count: [40, 60], countMobile: [20, 25],
+      // Snowfall modelled on the let-it-snow plugin for Claude Code (MIT, github.com/ITlearning/claude-code-let-it-snow):
+      // three depth layers, density per 1600x1000 of screen, white flakes with a blue-grey rim in light mode.
+      density: 132,
+      layers: [ // weight = share of flakes; r = radius px; fall = s to cross one screen; sway = s per side, swayPx = reach
+        { weight: 70, r: [1.2, 2.1], alpha: 0.45, fall: 46, sway: 9, swayPx: 22 },
+        { weight: 44, r: [2.2, 3.3], alpha: 0.7, fall: 30, sway: 6.5, swayPx: 22 },
+        { weight: 18, r: [3.6, 5.6], alpha: 0.9, fall: 19, sway: 5, swayPx: 22 }
+      ],
+      count: [40, 60], countMobile: [20, 25], // used only if density is removed
       duration: [9, 19], size: [2, 7], alpha: [0.5, 1],
       colors: ['#C9D4E0', '#DCE4EE', '#EEF2F7', '#FFFFFF'],
       snowcaps: true,
