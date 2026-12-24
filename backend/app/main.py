@@ -146,7 +146,7 @@ def create_app(settings: Settings | None = None, index: Index | None = None, llm
     async def health():
         # Always 200 while the process runs, so the host does not restart it when only the model is down.
         model, index_ready = await app.state.llm.available(), app.state.index.count > 0
-        return {"status": "ok" if model and index_ready else "degraded", "index": index_ready, "model": model}
+        return {"status": "ok" if model and index_ready else "degraded", "index": index_ready, "model": model, "model_error": app.state.llm.last_error}
 
     @app.post("/api/knowledge/reindex")
     async def reindex(authorization: str = Header(default=""), force: bool = False):

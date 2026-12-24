@@ -23,6 +23,7 @@ class LLM:
             transport=transport,
         )
         self._checked = (0.0, False)
+        self.last_error: int | str | None = None  # HTTP status or error type of the last failed answer
 
     async def available(self) -> bool:
         """Whether the model server answers. Remembered briefly so health checks stay cheap."""
@@ -30,6 +31,9 @@ class LLM:
         if time.monotonic() - at < (60 if ok else 10) and at:
             return ok
         try:
+            # A valid key can list models and still be refused an answer (no plan, no credit, rate limit).
+            if self.last_error and time.monotonic() - self._failed < 60:
+                return False
             path = "api/tags" if self.s.llm_provider == "ollama" else "models"
             ok = (await self.http.get(path, timeout=8)).is_success
         except httpx.HTTPError:
@@ -47,13 +51,19 @@ class LLM:
         try:
             async with self.http.stream("POST", "api/chat" if ollama else "chat/completions", json=body) as r:
                 if not r.is_success:
-                    raise ModelUnavailable(f"model server answered {r.status_code}")
+                    self._fail(r.status_code)
+                    detail = (await r.aread())[:300].decode(errors="replace")
+                    raise ModelUnavailable(f"model server answered {r.status_code}: {detail}")
+                self.last_error = None
                 async for line in r.aiter_lines():
                     if text := self._text(line, ollama):
                         yield text
         except httpx.HTTPError as e:
-            self._checked = (0.0, False)
+            self._fail(type(e).__name__)
             raise ModelUnavailable(type(e).__name__) from e
+
+    def _fail(self, error: int | str) -> None:
+        self.last_error, self._failed, self._checked = error, time.monotonic(), (0.0, False)
 
     @staticmethod
     def _text(line: str, ollama: bool) -> str:

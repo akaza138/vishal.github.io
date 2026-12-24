@@ -41,7 +41,8 @@ GitHub Pages keeps serving the site. The API needs its own host; `render.yaml` s
 2. **Create the service.** On Render: *New > Blueprint*, pick this repository, and paste the key when it asks
    for `ASKME_LLM_API_KEY`. The rest is filled in.
 3. **Check it.** `https://<your-service>.onrender.com/api/health` should show
-   `{"status":"ok","index":true,"model":true}`. `"model":false` means the key or model name is wrong.
+   `{"status":"ok","index":true,"model":true,"model_error":null}`. `"model":false` means the model
+   refused: `model_error` shows its last HTTP status (401 key, 402 or 429 plan or limit, 404 model name).
 4. **Switch the chat on.** Put the service's address in `API` at the top of `ask-me.js`, run
    `python backend/stamp.py`, and push. Until `API` is set, the live site shows no chat button.
 

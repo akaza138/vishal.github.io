@@ -18,13 +18,22 @@ def events(response):
 
 
 def test_health_reports_a_missing_model_without_failing(client, model):
-    assert client.get("/api/health").json() == {"status": "ok", "index": True, "model": True}
+    assert client.get("/api/health").json() == {"status": "ok", "index": True, "model": True, "model_error": None}
 
 
 def test_health_is_degraded_when_the_model_is_down(client, model):
     model.status = 500
     r = client.get("/api/health")
     assert r.status_code == 200 and r.json()["status"] == "degraded"
+
+
+def test_health_notices_a_key_that_lists_models_but_cannot_answer(client, model):
+    model.status = 429
+    ask(client)
+    model.status = 200
+    assert client.get("/api/health").json() == {"status": "degraded", "index": True, "model": False, "model_error": 429}
+    ask(client)
+    assert client.get("/api/health").json()["status"] == "ok"
 
 
 def test_suggestions(client):
