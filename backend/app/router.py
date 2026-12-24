@@ -23,16 +23,17 @@ SOFTWARE = (
 SECTIONS = {
     "contact": r"\b(contact|e-?mail|reach|linkedin|hire|hiring|get in touch|phone)\b",
     "leetcode": r"\b(leetcode|dsa|data structures|algorithms?|problem[- ]solving|competitive programming)\b",
-    "github": r"\b(github|repos?|repositor(y|ies)|source code)\b",
+    "github": r"\b(github|repos?|repositor(y|ies)|source code|links?|urls?)\b",
     "education": r"\b(education|college|university|degree|cgpa|gpa|coursework|courses|study|studying|studies|graduat\w+)\b",
     "achievements": r"\b(achievements?|awards?|won|prizes?|expo|accomplishments?|hackathons?)\b",
     "certifications": r"\b(certificat\w+|certified)\b",
     "experience": r"\b(experience|freelanc\w+|worked|work history|jobs?|professional|internships?|client)\b",
     "skills": r"\b(skills?|technolog\w+|tech stack|languages?|tools?|frameworks?|programming|llms?|databases?|cloud)\b",
-    "profile": r"\b(who is|about vishal|about him|introduce|summary|currently|right now|background|yourself|personal projects?|projects)\b",
+    "profile": r"\b(who is|about vishal|about him|introduce|summary|currently|right now|background|yourself|personal projects?)\b",
+    "projects": r"\b(projects|project s|every project|portfolio pieces|has he (built|made))\b",
 }
 FOLLOW_UP = re.compile(
-    r"^(and|why|how so|what about|tell me more|more|go on|continue|explain more)\b"
+    r"^(and|why|how so|what about|tell me more|more|go on|continue|explain more|(the |any |give |share |send )*(links?|urls?|code|repos?|demos?)\W*$)"
     r"|\b(it|its|that|this|these|those|them|they|the project|the model|the app|the bug)\b",
     re.I,
 )

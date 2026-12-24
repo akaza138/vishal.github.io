@@ -128,3 +128,15 @@ def test_designed_parts_are_not_listed_as_being_built():
 
 def test_a_link_with_escaped_underscores_is_recognised():
     assert Verifier("https://leetcode.com/u/akaza__/").problem("See https://leetcode.com/u/akaza\\_\\_/.") == ""
+
+
+def test_sync_ai_is_not_called_finished():
+    v = Verifier(NOTES + "SYNC AI is a prototype.")
+    assert v.problem("- SYNC AI, a speech-to-sign-gloss prototype, completed") == "status"
+    assert v.problem("- SYNC AI: prototype, not completed") == ""
+
+
+def test_a_project_list_may_have_orchestrator_as_a_heading():
+    v = Verifier(NOTES)
+    lines = ["- **Orchestrator** (final-year project):\n", "  - Status: in progress\n"]
+    assert "".join(map(v.check, lines)) == "".join(lines)
