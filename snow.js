@@ -3,7 +3,8 @@
  *
  * Snow falls with wind and gravity and settles into a drift along the bottom of the screen
  * (CONFIG.surfaces can add elements too). Drag through the drift to scoop up a snowball, throw it
- * or roll it to make it bigger, then drop one onto another to make a snowman you can drag around.
+ * or roll it to make it bigger, then drop one onto another to make a snowman (up to four) that watches
+ * the pointer and crumbles if another snowball lands on it.
  *
  * Loaded on demand by seasons.js (nav snowflake button or Ctrl+Shift+S) and exposes
  * window.LetItSnow = { start, stop, isOn }. No dependencies; everything is drawn on one fixed
@@ -37,6 +38,7 @@
     gravity: 1500,          // px/s², snowballs and the snowman
     maxBalls: 10,
     maxRadius: 46,
+    maxSnowmen: 4,          // a fifth snowman makes the oldest one crumble
     message: 'Let it snow! ❄ Collect some snow and build your own snowman.'
   };
 
@@ -216,15 +218,19 @@
   }
 
   /* ====================== Snowman ====================== */
-  // A simple two-ball snowman: coal eyes, a carrot nose and twig arms.
+  // A simple two-ball snowman: coal eyes, a carrot nose and twig arms. Its face turns to look at
+  // the pointer. The packed-snow balls are painted once into a sprite and reused every frame.
   class Snowman {
     constructor(radii, x, y) {
       this.r = radii;                 // [body, head]
       this.x = x; this.y = y;         // body centre
       this.vy = 0; this.on = null; this.held = false;
       this.phase = Math.random() * 6.28;
+      this.seed = Math.random() * 1000;
       this.blinkAt = 0; this.nextBlink = performance.now() / 1000 + rnd(2, 4);
       this.dustIn = rnd(0.6, 1.4);
+      this.look = { x: 0.8, y: 0.1 };  // where the face points, -1..1; starts looking right
+      this.sprite = {};               // per theme
     }
     // Ball centres, bottom to top; the head sinks a little into the body.
     centres() {
@@ -246,6 +252,23 @@
       const s = acc.under(this.x, prev - 1);
       if (s && this.y + this.r[0] >= s.top(this.x)) { this.on = { s, rx: this.x - s.r.left }; this.vy = 0; return 'landed'; }
     }
+    // Turn the face toward the pointer (eased); returns true while it is still turning.
+    aim(ptr, dt, still) {
+      const [, [hx, hy, c]] = this.centres();
+      let tx = 0.8, ty = 0.1;                       // nobody around: look off to the right
+      if (ptr.x > -1e3) {
+        const dx = ptr.x - hx, dy = ptr.y - hy, d = Math.hypot(dx, dy) || 1;
+        const k = Math.min(1, d / (c * 3));           // close to the face: look more straight ahead
+        tx = clamp(dx / d * k, -1, 1); ty = clamp(dy / d * k, -0.8, 0.8);
+      }
+      const e = still ? 1 : 1 - Math.pow(0.0005, dt);
+      this.look.x += (tx - this.look.x) * e; this.look.y += (ty - this.look.y) * e;
+      return Math.abs(tx - this.look.x) + Math.abs(ty - this.look.y) > 0.01;
+    }
+    body(dark) {
+      const key = dark ? 'd' : 'l';
+      return this.sprite[key] || (this.sprite[key] = Renderer.snowmanSprite(this.r, dark, this.seed));
+    }
     draw(ctx, t, dark, still) {
       const [[x0, y0, a], [x2, y2, c]] = this.centres();
       const sway = still ? 0 : Math.sin(t * 0.9 + this.phase) * 0.025;  // a gentle lean
@@ -266,16 +289,30 @@
         ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(ang - side * 0.8) * len * 0.3, fy + Math.sin(ang - side * 0.8) * len * 0.3);
         ctx.stroke();
       }
-      Renderer.ball(ctx, x0, y0, a, 0.4, dark);
-      Renderer.ball(ctx, x2, y2, c, 0.4, dark);
-      // coal eyes that blink now and then
+      const sp = this.body(dark);
+      ctx.drawImage(sp.cv, x0 - sp.ox, y0 - sp.oy, sp.w, sp.h);
+      // The face, turned toward the pointer.
+      const lx = this.look.x, ly = this.look.y;
+      const fx = x2 + lx * c * 0.32, fy = y2 + ly * c * 0.25;
       if (!still && t > this.nextBlink) { this.blinkAt = t; this.nextBlink = t + rnd(2.5, 6); }
       const k = still ? 1 : clamp(Math.abs(t - this.blinkAt - 0.08) / 0.08, 0.08, 1);
+      const squeeze = 1 - Math.abs(lx) * 0.25;  // eyes sit closer together as the head turns
       ctx.fillStyle = '#1C1410';
-      for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x2 + side * c * 0.3, y2 - c * 0.12, c * 0.1, c * 0.11 * k, 0, 0, 6.28); ctx.fill(); }
-      // carrot nose pointing right
+      for (const side of [-1, 1]) {
+        const ex = fx + side * c * 0.3 * squeeze, ew = c * 0.1 * (side * lx > 0.4 ? 0.8 : 1);
+        ctx.beginPath(); ctx.ellipse(ex, fy - c * 0.14, ew, c * 0.11 * k, 0, 0, 6.28); ctx.fill();
+      }
+      // carrot nose: a cone pointing where it looks, foreshortened when it looks straight out
+      const nx = fx + lx * c * 0.08, ny = fy + c * 0.16;
+      const tipx = nx + lx * c * 0.82, tipy = ny + ly * c * 0.5 + c * 0.05;
+      const len = Math.hypot(tipx - nx, tipy - ny) || 1, px = -(tipy - ny) / len, py = (tipx - nx) / len;
+      const w = c * 0.12;
       ctx.fillStyle = '#F26B1D';
-      ctx.beginPath(); ctx.moveTo(x2 + c * 0.05, y2 + c * 0.06); ctx.lineTo(x2 + c * 0.85, y2 + c * 0.2); ctx.lineTo(x2 + c * 0.05, y2 + c * 0.3); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(nx + px * w, ny + py * w); ctx.lineTo(tipx, tipy); ctx.lineTo(nx - px * w, ny - py * w);
+      ctx.arc(nx, ny, w, Math.atan2(-py, -px), Math.atan2(-py, -px) + Math.PI, lx < 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(150,60,10,.55)'; ctx.lineWidth = 0.7; ctx.beginPath();
+      for (const f of [0.35, 0.6]) { const qx = nx + (tipx - nx) * f, qy = ny + (tipy - ny) * f, ww = w * (1 - f) * 0.9; ctx.moveTo(qx + px * ww, qy + py * ww); ctx.lineTo(qx - px * ww * 0.3, qy - py * ww * 0.3); }
+      ctx.stroke();
       ctx.restore();
     }
   }
@@ -312,6 +349,73 @@
       }
     },
     // A snowball: blue-white shading lit from the top left, a few flecks that turn as it rolls.
+    // Packed snow for a snowman: lumpy outline, soft light from the top left, bluish shade and
+    // bounce light from the snow below, a shadow where the head sits, grain, clumps and glints.
+    // Painted once per snowman per theme at 2x, then drawn as an image.
+    snowmanSprite([a, c], dark, seed) {
+      const S = 2, pad = 6, hy = a + c * 0.72;   // hy: body centre to head centre
+      const cv = document.createElement('canvas');
+      cv.width = Math.ceil((a + pad) * 2 * S); cv.height = Math.ceil((a + hy + c + pad * 2) * S);
+      const g = cv.getContext('2d'); g.scale(S, S);
+      let n = seed;
+      const R = () => { n = (n * 9301 + 49297) % 233280; return n / 233280; };
+      const ox = pad + a, oy = pad + hy + c;   // body centre inside the sprite
+      const lump = (cx, cy, r, ph) => {        // an irregular, hand-packed outline
+        g.beginPath();
+        for (let i = 0; i <= 72; i++) {
+          const t = i / 72 * 6.283, k = 1 + 0.022 * Math.sin(t * 3 + ph) + 0.016 * Math.sin(t * 7 + ph * 2) + 0.01 * Math.sin(t * 13 + ph * 3);
+          const px = cx + Math.cos(t) * r * k, py = cy + Math.sin(t) * r * k;
+          i ? g.lineTo(px, py) : g.moveTo(px, py);
+        }
+        g.closePath();
+      };
+      const shade = (cx, cy, r) => {
+        const L = g.createRadialGradient(cx - r * 0.4, cy - r * 0.45, r * 0.05, cx - r * 0.1, cy - r * 0.1, r * 1.15);
+        L.addColorStop(0, '#FFFFFF'); L.addColorStop(0.45, dark ? '#EEF2F7' : '#F5F8FB');
+        L.addColorStop(0.8, dark ? '#C6D0DD' : '#DCE5EF'); L.addColorStop(1, dark ? '#9FADBF' : '#C3CFDC');
+        g.fillStyle = L; g.fill();
+      };
+      const texture = (cx, cy, r) => {
+        g.save(); g.clip();
+        // bounce light from the snow underneath
+        const B = g.createLinearGradient(0, cy + r * 0.4, 0, cy + r);
+        B.addColorStop(0, 'rgba(230,240,255,0)'); B.addColorStop(1, 'rgba(230,240,255,.35)');
+        g.fillStyle = B; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+        // packed clumps: each lit on its upper left, shaded on its lower right
+        for (let i = 0; i < Math.round(r * 0.9); i++) {
+          const ang = R() * 6.283, d = Math.sqrt(R()) * r * 0.92, x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d, s = 1 + R() * r * 0.09;
+          g.fillStyle = 'rgba(105,128,160,.12)'; g.beginPath(); g.ellipse(x + s * 0.35, y + s * 0.35, s, s * 0.8, R(), 0, 6.283); g.fill();
+          g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x - s * 0.2, y - s * 0.2, s * 0.8, s * 0.6, R(), 0, 6.283); g.fill();
+        }
+        // fine grain
+        for (let i = 0; i < r * r * 0.35; i++) {
+          const x = cx + (R() * 2 - 1) * r, y = cy + (R() * 2 - 1) * r;
+          g.fillStyle = R() < 0.55 ? 'rgba(100,122,155,.16)' : 'rgba(255,255,255,.7)';
+          g.fillRect(x, y, 0.5 + R() * 0.6, 0.5 + R() * 0.6);
+        }
+        // glints where the light catches ice crystals
+        for (let i = 0; i < r * 0.5; i++) {
+          const ang = 3.6 + R() * 1.9, d = r * (0.2 + R() * 0.65), x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d;
+          g.fillStyle = R() < 0.5 ? '#FFFFFF' : 'rgba(205,228,255,.95)';
+          g.beginPath(); g.arc(x, y, 0.35 + R() * 0.45, 0, 6.283); g.fill();
+        }
+        // core shadow on the far side
+        const C = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.6, cx - r * 0.2, cy - r * 0.2, r * 1.3);
+        C.addColorStop(0, 'rgba(70,95,130,0)'); C.addColorStop(1, dark ? 'rgba(40,55,80,.35)' : 'rgba(70,95,130,.22)');
+        g.fillStyle = C; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+        g.restore();
+      };
+      const hx = ox, hcy = oy - hy;
+      lump(ox, oy, a, R() * 6); shade(ox, oy, a); texture(ox, oy, a);
+      // the head's shadow on the body
+      g.save(); lump(ox, oy, a, 0); g.clip();
+      const D = g.createRadialGradient(hx + c * 0.1, hcy + c * 0.75, c * 0.2, hx + c * 0.1, hcy + c * 0.85, c * 1.05);
+      D.addColorStop(0, 'rgba(60,85,120,.32)'); D.addColorStop(1, 'rgba(60,85,120,0)');
+      g.fillStyle = D; g.fillRect(ox - a, oy - a, a * 2, a);
+      g.restore();
+      lump(hx, hcy, c, R() * 6); shade(hx, hcy, c); texture(hx, hcy, c);
+      return { cv, w: cv.width / S, h: cv.height / S, ox, oy };
+    },
     ball(ctx, x, y, r, rot, dark) {
       const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r);
       g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.65, dark ? '#E9EEF4' : '#F3F6FA'); g.addColorStop(1, dark ? '#B9C5D3' : '#D3DDE8');
@@ -364,7 +468,7 @@
 
   /* ====================== App ====================== */
   const App = {
-    on: false, balls: [], snowman: null,
+    on: false, balls: [], snowmen: [],
 
     start() {
       if (this.on) return;
@@ -417,7 +521,7 @@
       clearTimeout(this.rt);
       this.ac.abort(); this.mo.disconnect();
       this.cv.remove(); this.msg.remove();
-      this.balls = []; this.snowman = null; this.grab = null;
+      this.balls = []; this.snowmen = []; this.grab = null;
       document.documentElement.classList.remove('lis-grabbing');
       dispatchEvent(new CustomEvent('letitsnow', { detail: { on: false } }));
     },
@@ -442,7 +546,8 @@
       if (document.hidden) return false;
       const still = this.still.matches;
       return !still || this.grab || this.puffs.p.length
-        || this.balls.some(b => b.moving) || (this.snowman && (!still || this.snowman.held || !this.snowman.on));
+        || this.balls.some(b => b.moving) || this.turning
+        || this.snowmen.some(m => !still || m.held || !m.on);
     },
     kick() { if (this.on && !this.raf && !document.hidden) this.raf = requestAnimationFrame(ts => this.frame(ts)); },
 
@@ -458,7 +563,9 @@
       this.acc.measure(W, H, nav);
       if (!still) this.snow.step(dt, t, W, H, this.ptr);
       this.stepBalls(dt);
-      if (this.snowman) this.stepSnowman(dt, t, still);
+      this.hitSnowmen();
+      this.turning = false;
+      for (const m of this.snowmen) this.stepSnowman(m, dt, t, still);
       this.puffs.step(dt);
       this.acc.relax();
       // ---- draw ----
@@ -467,7 +574,7 @@
       for (const s of this.acc.live) if (s.inNav) Renderer.pile(ctx, s, dark);
       ctx.save(); ctx.beginPath(); ctx.rect(0, nav, W, H - nav); ctx.clip();
       for (const s of this.acc.live) if (!s.inNav) Renderer.pile(ctx, s, dark);
-      if (this.snowman) this.snowman.draw(ctx, t, dark, still);
+      for (const m of this.snowmen) m.draw(ctx, t, dark, still);
       for (const b of this.balls) {
         if (b.held) continue;
         if (b.on) { ctx.fillStyle = dark ? 'rgba(0,0,0,.3)' : 'rgba(42,27,18,.12)'; ctx.beginPath(); ctx.ellipse(b.x + 2, b.y + b.r - 1, b.r * 0.85, 2.4, 0, 0, 6.28); ctx.fill(); }
@@ -557,6 +664,36 @@
     },
     stackedOn(bot, top) { for (let b = bot; b && b.on; b = b.on.ball) if (b === top) return true; return false; },
 
+    // A loose ball that lands on or hits a snowman knocks it over: both crumble into snow.
+    hitSnowmen() {
+      for (const b of this.balls) {
+        if (b.held || (b.on && !b.on.ball && Math.abs(b.vx) < 30)) continue;
+        const m = this.snowmen.find(m => !m.held && m.centres().some(([x, y, r]) => (b.x - x) ** 2 + (b.y - y) ** 2 < (r + b.r * 0.9) ** 2));
+        if (!m) continue;
+        this.crumble(m, b);
+        return;
+      }
+    },
+    crumble(m, ball) {
+      const [[x0, y0, a], [x1, y1, c]] = m.centres();
+      for (const [x, y, r] of [[x0, y0, a], [x1, y1, c]]) {
+        this.puffs.burst(x, y - r * 0.3, 26, r * 9, 1.6);
+        this.puffs.burst(x, y, 14, r * 4, 2.5);
+      }
+      if (ball) {
+        this.puffs.burst(ball.x, ball.y, 12, ball.r * 7, 1.6);
+        this.balls = this.balls.filter(b => b !== ball && !(b.on && b.on.ball === ball));
+      }
+      // the snow lands in a heap where it stood
+      const s = m.on && m.on.s || this.acc.under(x0, y0) || this.acc.ground;
+      if (s.h) {
+        const total = (a * a + c * c) * 0.06 + (ball ? ball.r * ball.r * 0.04 : 0);
+        for (let i = 0; i < 9; i++) s.add(x0 + rnd(-a * 1.3, a * 1.3), total / 9);
+      }
+      this.snowmen = this.snowmen.filter(o => o !== m);
+      this.kick();
+    },
+
     // One ball stacked on another that sits on snow: that's a snowman.
     checkSnowman(top) {
       const base = top.on && top.on.ball;
@@ -570,17 +707,17 @@
       // The head is a little smaller than the body.
       const r0 = Math.max(14, two[0].r), r1 = Math.max(10, Math.min(two[1].r, r0 * 0.8));
       const surf = b0.on && b0.on.s ? b0.on.s : this.acc.under(b0.x, b0.y) || this.acc.ground;
-      if (this.snowman) this.poof(this.snowman);
       const m = new Snowman([r0, r1], clamp(b0.x, r0, this.W - r0), b0.y);
       m.on = { s: surf, rx: m.x - surf.r.left };
-      this.snowman = m;
+      this.snowmen.push(m);
+      if (this.snowmen.length > CONFIG.maxSnowmen) this.crumble(this.snowmen[0]);
       this.balls = this.balls.filter(b => !two.includes(b) && !(b.on && two.includes(b.on.ball)));
       this.puffs.burst(m.x, m.y - r0, 16, 160);
       this.msg.say('You built a snowman! ⛄ Drag it to move it.');
     },
 
-    stepSnowman(dt, t, still) {
-      const m = this.snowman;
+    stepSnowman(m, dt, t, still) {
+      if (m.aim(this.ptr, dt, still)) this.turning = true;
       if (m.step(dt, this.acc, CONFIG.gravity) === 'landed') this.puffs.burst(m.x, m.y + m.r[0], 10, 140);
       // Now and then a little snow dust falls off its shoulders.
       if (!still && !m.held && (m.dustIn -= dt) < 0) {
@@ -589,8 +726,6 @@
         this.puffs.burst(x1 + rnd(-b, b) * 0.6, y1 - b * 0.7, 2, 30);
       }
     },
-
-    poof(m) { for (const [x, y, r] of m.centres()) this.puffs.burst(x, y, 10, r * 6); },
 
     /* ---------- input ---------- */
     move(e) {
@@ -601,7 +736,7 @@
       p.vx = (e.clientX - x0) / span; p.vy = (e.clientY - y0) / span;
       p.x = e.clientX; p.y = e.clientY; p.on = e.pointerType === 'mouse' || !!this.grab;
       const g = this.grab;
-      if (!g) return;
+      if (!g) { if (this.snowmen.length) this.kick(); return; } // snowmen watch the pointer
       if (g.ball) {
         g.ball.x = p.x; g.ball.y = p.y;
         g.ball.rot += p.vx * 0.0015;
@@ -639,8 +774,8 @@
       const x = e.clientX, y = e.clientY, touch = e.pointerType !== 'mouse';
       this.move(e);
       let grab = null;
-      const m = this.snowman;
-      if (m && m.hit(x, y)) {
+      const m = this.snowmen.slice().reverse().find(m => m.hit(x, y));
+      if (m) {
         m.held = true; m.on = null;
         grab = { man: m, dx: m.x - x, dy: m.y - y };
       } else {

@@ -41,9 +41,12 @@ Nothing snow-related loads until the visitor asks for it: the page itself only p
   while moving to throw it, or hold still to drop it.
 - Snowballs fall, bounce with a puff of snow, roll along whatever they land on and pick up snow as
   they roll, and knock into each other.
-- Drop one snowball onto another and they become a simple two-ball snowman: coal eyes, a carrot
-  nose and twig arms. It blinks, sways slightly, sheds a little snow dust, and can be dragged somewhere
-  else. Turning the snow off removes it.
+- Drop one snowball onto another and they become a simple two-ball snowman of packed, grainy snow
+  with coal eyes, a carrot nose and twig arms. Its face turns to look at the mouse. It blinks, sways
+  slightly, sheds a little snow dust, and can be dragged somewhere else.
+- Up to four snowmen can stand at once; building a fifth makes the oldest crumble.
+- Dropping or throwing a third snowball onto a snowman knocks it down: it crumbles into a heap of
+  snow where it stood. Turning the snow off removes them all.
 
 **Things it never does**
 
@@ -59,7 +62,7 @@ Nothing snow-related loads until the visitor asks for it: the page itself only p
 **Tuning** (top of `snow.js`, `CONFIG`): `surfaces` (empty, so only the bottom drift; a selector
 such as `'.card, .btn'` lets snow settle on those too), `density`
 (flakes per 1600×1000 px), `surfaceMax` / `groundMax` (bank heights), `gain` (how fast it builds up),
-`gravity`, `maxBalls`, `maxRadius` and the intro `message`.
+`gravity`, `maxBalls`, `maxRadius`, `maxSnowmen` and the intro `message`.
 
 ## Change season dates or turn one off
 
@@ -87,7 +90,7 @@ sha1sum seasons.config.js seasons.js seasons.css snow.js snow.css | cut -c1-8
 - `?snow=on` starts the snow straight away, e.g. `/index.html?snow=on`.
 - `?season=winter|pongal|monsoon|diwali|none` forces a season (`#season-pongal` also works).
 - Things to try: scoop two balls from the bottom drift; throw one at the other; drop one onto
-  the other for a snowman; drag the snowman; switch the theme; turn
+  the other for a snowman; move the mouse around it; drop a third ball on it; build five; drag a snowman; switch the theme; turn
   on reduced motion in your OS; try it on a phone.
 
 ## Adding a page
