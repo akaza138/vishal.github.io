@@ -1,0 +1,131 @@
+"""Checks the model's words against the retrieved text, sentence by sentence, before a visitor sees them.
+
+The prompt asks the model to stay grounded; this enforces the parts that code can check: figures,
+technologies, links, phone numbers and a few project rules. A sentence that fails is dropped.
+"""
+import logging
+import re
+
+from .extract import redact_phones
+
+log = logging.getLogger("askme.grounding")
+
+UNAVAILABLE = "I don't have verified information about that in Vishal's portfolio."
+
+# Names a model is likely to add by habit. One counts as unsupported only when the retrieved text lacks it.
+TECH = """
+python java javascript typescript c++ c# golang rust kotlin swift php ruby scala matlab haskell react next.js vue angular
+svelte tailwind bootstrap node.js express django flask fastapi spring laravel rails graphql grpc pytorch tensorflow keras
+scikit-learn sklearn jax pandas numpy scipy opencv yolo xgboost lightgbm hugging face transformers langchain langgraph
+llamaindex dspy instructor crewai autogen chromadb pinecone weaviate faiss qdrant milvus pgvector openai gpt-4 gpt chatgpt
+gemini llama claude mistral ollama whisper stable diffusion bert postgresql postgres mysql mongodb sqlite redis cassandra
+dynamodb elasticsearch firebase supabase kafka rabbitmq celery airflow spark hadoop snowflake dbt mlflow wandb kubeflow
+docker kubernetes terraform ansible jenkins github actions gitlab circleci aws azure gcp google cloud lambda sagemaker
+bedrock ec2 s3 heroku vercel netlify render prometheus grafana datadog sentry nginx pytest unittest selenium playwright
+cypress jest unity unreal flutter react native android ios electron tauri arduino raspberry pi three.js webgl blender
+gans reinforcement learning lora
+"""
+PHRASES = ["hugging face", "stable diffusion", "github actions", "google cloud", "react native", "raspberry pi", "reinforcement learning"]
+_rest = TECH
+for _p in PHRASES:
+    _rest = _rest.replace(_p, " ")
+# "Express", "render", "swift" and the like are also plain English, so they count only when capitalised.
+PLAIN = {"express", "spring", "rails", "render", "spark", "lambda", "swift", "rust", "ruby", "unity", "unreal", "flutter",
+         "transformers", "instructor", "jest", "whisper", "bootstrap", "electron", "angular", "gemini", "flask", "scala", "cypress", "snowflake"}
+NAMES = sorted({*PHRASES, *_rest.split()}, key=len, reverse=True)
+TECH_RE = re.compile(r"(?<![\w.])(" + "|".join(map(re.escape, NAMES)) + r")(?![\w+#]|\.\w)", re.I)
+NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
+URL = re.compile(r"(?:https?://|www\.)[^\s)\]>\"']+|[\w.+-]+@[\w-]+\.[\w.]+", re.I)
+NEGATION = re.compile(r"\b(no|not|never|without|cannot|unavailable|unverified)\b|n't\b", re.I)
+# Orchestrator is unfinished, so nothing may say that a part of it is done.
+FINISHED = re.compile(
+    r"\b(has|have|already|fully|now)\s+(been\s+)?(implement|built|complet|finish|shipp|deploy|releas|creat|develop|deliver)\w*"
+    r"|\b(is|are)\s+(already\s+|now\s+|fully\s+)*(implemented|complete|completed|finished|live|deployed|working|functional)\b"
+    r"|\bimplemented\b[^.]*:\s*$",
+    re.I,
+)
+UNDERWAY = re.compile(r"\b(plan(s|ned|ning)?|design\w*|specif\w+|being|in progress|underway|unfinished|yet)\b", re.I)
+MD_LINK = re.compile(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]*\)")
+ITEM = re.compile(r"^\s*([-*•]|\d+[.)])\s")
+FULL_TRANSLATION = re.compile(r"\b(complete|full|fully|real-time)\b.{0,40}\bsign[- ]language translat", re.I)
+
+
+def tech_in(text: str) -> set[str]:
+    found = set()
+    for m in TECH_RE.finditer(text):
+        name = m[1].lower()
+        if name in PLAIN and m[1][0].islower():
+            continue
+        found.add({"postgres": "postgresql"}.get(name, name))
+    return found
+
+
+def numbers_in(text: str) -> set[str]:
+    return {n.replace(",", "").rstrip(".") for n in NUMBER.findall(text)}
+
+
+class Verifier:
+    def __init__(self, context: str, project: str = ""):
+        self.project = project
+        self.orphans = False  # inside a list whose lead-in was dropped
+        self.context = context.lower()
+        self.numbers = numbers_in(context)
+        self.tech = tech_in(context)
+        self.dropped: list[str] = []
+
+    def problem(self, sentence: str) -> str:
+        """Why this sentence is not supported, or an empty string."""
+        for link in URL.findall(sentence):
+            if link.lower().rstrip("/.,;:*") not in self.context:
+                return "link"
+        plain = URL.sub(" ", sentence)
+        denies = bool(NEGATION.search(plain))
+        if not denies:
+            plain = re.sub(r"^\s*(#+\s*)?\d+[.)]\s", "", plain)  # list numbering
+            for n in numbers_in(plain) - self.numbers:
+                if not (len(n) == 1 and f"{n}%" not in plain):
+                    return "number"
+            if tech_in(plain) - self.tech:
+                return "technology"
+            if FULL_TRANSLATION.search(plain):
+                return "claim"
+            about = "Orchestrator" in plain or (self.project == "Orchestrator" and not re.search(r"Emmi|SYNC|ELLIE", plain))
+            if about and FINISHED.search(plain) and not UNDERWAY.search(plain):
+                return "status"
+        return ""
+
+    def check(self, sentence: str) -> str:
+        sentence = MD_LINK.sub(r"\1", redact_phones(sentence))
+        if self.orphans and (ITEM.match(sentence) or not sentence.strip()):
+            return ""
+        self.orphans = False
+        why = self.problem(sentence)
+        if why:
+            self.orphans = sentence.rstrip(" *_\n").endswith(":")
+            log.debug("dropped (%s): %s", why, sentence.strip())
+            self.dropped.append(why)
+            return "\n" if sentence.endswith("\n") else ""
+        return sentence
+
+
+# A sentence ends at punctuation followed by space, or at a line break.
+BREAK = re.compile(r"(?<=[.!?])[ \t]+(?=[^a-z\s])|\n")
+
+
+class Sentences:
+    """Turns a stream of model tokens into whole sentences."""
+
+    def __init__(self):
+        self.buffer = ""
+
+    def feed(self, text: str) -> list[str]:
+        self.buffer += text
+        out = []
+        while m := BREAK.search(self.buffer):
+            out.append(self.buffer[: m.end()])
+            self.buffer = self.buffer[m.end():]
+        return out
+
+    def rest(self) -> list[str]:
+        rest, self.buffer = self.buffer, ""
+        return [rest] if rest else []

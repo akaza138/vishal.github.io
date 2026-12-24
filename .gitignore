@@ -1,0 +1,9 @@
+backend/.env
+backend/data/
+backend/eval/results.json
+backend/.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+# Resume PDFs hold a phone number; only the redacted text in backend/knowledge/ is committed.
+backend/**/*.pdf

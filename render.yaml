@@ -1,0 +1,30 @@
+# Render Blueprint for the Ask Me service: New > Blueprint > pick this repo. See backend/README.md.
+services:
+  - type: web
+    name: ask-me
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python -m app.index
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: ASKME_LLM_PROVIDER
+        value: openai
+      - key: ASKME_LLM_BASE_URL
+        value: https://api.mistral.ai/v1
+      - key: ASKME_LLM_MODEL
+        value: ministral-8b-latest
+      - key: ASKME_LLM_API_KEY # paste the key when Render asks
+        sync: false
+      - key: ASKME_ADMIN_TOKEN
+        generateValue: true
+      - key: ASKME_CORS_ORIGINS
+        value: https://akaza138.github.io
+      - key: ASKME_CLIENT_IP_HEADER
+        value: cf-connecting-ip

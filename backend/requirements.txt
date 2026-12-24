@@ -1,0 +1,9 @@
+# What the hosted service installs. No PyTorch: embeddings run on ONNX Runtime.
+fastapi==0.168.4
+uvicorn==0.58.0
+pydantic-settings==2.16.4
+httpx==0.29.0
+chromadb==1.5.9
+onnxruntime==1.32.0
+tokenizers==0.23.3  # 1.x dropped enable_truncation, which app/embeddings.py uses
+numpy==2.5.5
