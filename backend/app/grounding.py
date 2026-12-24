@@ -52,6 +52,10 @@ MD_LINK = re.compile(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]*\)")
 ITEM = re.compile(r"^\s*([-*•]|\d+[.)])\s")
 WORD = re.compile(r"[a-z][\w'-]*")
 PROJECT = re.compile(r"\b(Orchestrator|Emmi|SYNC|ELLIE)\b", re.I)
+# Parts that the resumes call "designing", so "being built" overstates them.
+DESIGN_ONLY = re.compile(r"\b(own|separate) (git )?branch\w*|git-(style|based)|retrieval|\brag\b|baselines?\b", re.I)
+BUILDING = re.compile(r"\b(being built|building)\b", re.I)
+DESIGNING = re.compile(r"\b(plan(s|ned|ning)?|design\w*)\b", re.I)
 # Words that a true sentence about Orchestrator may add to the notes without adding a claim.
 GLUE = set("""a an the and or of to in on for with by as at it its is are was be been being has have will would that this these
 those which who where each all so far yet not no any part parts feature features following include includes including current
@@ -84,12 +88,13 @@ class Verifier:
         self.stems = {w[:5] for w in WORD.findall(self.context)}
         self.topic = project  # the project that the answer is talking about
         self.said: list[set[str]] = []  # the words of each longer sentence so far
+        self.lead_in = ""  # the line above a list
         self.status_given = False  # the lead-in above says that what follows is unfinished
 
     def problem(self, sentence: str) -> str:
         """Why this sentence is not supported, or an empty string."""
         for link in URL.findall(sentence):
-            if link.lower().rstrip("/.,;:*") not in self.context:
+            if link.replace("\\", "").lower().rstrip("/.,;:*_`!?") not in self.context:
                 return "link"
         plain = URL.sub(" ", sentence)
         denies = bool(NEGATION.search(plain))
@@ -108,6 +113,9 @@ class Verifier:
                 return "status"
             if about and UNBUILT.search(plain) and not UNDERWAY.search(plain) and not (self.status_given and ITEM.match(plain)):
                 return "status"
+            if about and DESIGN_ONLY.search(plain) and not DESIGNING.search(plain):
+                if BUILDING.search(plain) or (ITEM.match(plain) and BUILDING.search(self.lead_in)):
+                    return "status"
             if about and self.invents(plain):
                 return "invented"
         return ""
@@ -134,7 +142,7 @@ class Verifier:
         return False
 
     def check(self, sentence: str) -> str:
-        sentence = MD_LINK.sub(r"\1", redact_phones(sentence))
+        sentence = MD_LINK.sub(r"\1", redact_phones(sentence.replace("\\_", "_")))
         indent = len(sentence) - len(sentence.lstrip())
         if self.orphans is not None and (not sentence.strip() or (ITEM.match(sentence) and indent > self.orphans)):
             return ""
@@ -143,6 +151,10 @@ class Verifier:
             self.topic = names[-1]
         why = self.problem(sentence) or ("repeat" if self.repeats(sentence) else "")
         in_list = ITEM.match(sentence) and not sentence.rstrip(" *_\n").endswith(":")
+        if sentence.rstrip(" *_\n").endswith(":"):
+            self.lead_in = sentence
+        elif sentence.strip() and not ITEM.match(sentence):
+            self.lead_in = ""
         if sentence.strip() and not (self.status_given and in_list):
             self.status_given = bool(UNDERWAY.search(sentence))
         if why:

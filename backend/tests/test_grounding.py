@@ -116,3 +116,15 @@ All of these features are planned."""
 ])
 def test_orchestrator_features_must_be_in_its_notes(sentence, ok):
     assert (Verifier(NOTES, "Orchestrator").problem(sentence) == "") is ok
+
+
+def test_designed_parts_are_not_listed_as_being_built():
+    flow = "  - A flow where each new agent gets its own Git branch and is merged only when the user approves.\n"
+    v = Verifier(NOTES, "Orchestrator")
+    assert v.check("- Being built:\n") and not v.check(flow).strip()
+    assert v.check("- Planned:\n") and v.check(flow)
+    assert not v.check("Orchestrator is being built with a flow where each new agent gets its own branch.")
+
+
+def test_a_link_with_escaped_underscores_is_recognised():
+    assert Verifier("https://leetcode.com/u/akaza__/").problem("See https://leetcode.com/u/akaza\\_\\_/.") == ""

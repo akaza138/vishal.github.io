@@ -39,10 +39,11 @@ def build_messages(question: str, history: list[dict], chunks: list[dict], proje
     past = [{"role": m["role"], "content": m["content"][:600]} for m in history[-6:]]
     while past and past[0]["role"] != "user":
         past.pop(0)
+    status = ""
     if project == "Orchestrator":
         status = "\n(For each Orchestrator feature you mention, say whether it is being built, specified or planned.)"
-    else:
-        status = "\n(Orchestrator is unfinished. If it matters here, name it in one short sentence as his final-year project in progress, without listing features.)"
+    elif any(c["project_name"] == "Orchestrator" for c in chunks):
+        status = "\n(Leave Orchestrator out unless the question calls for it. If it does, name it in one short sentence as his final-year project in progress, without listing features.)"
     prompt = f"Reference notes about Vishal:\n<notes>\n{notes}\n</notes>\n\nVisitor's question: {question}{status}"
     return [{"role": "system", "content": SYSTEM}, *past, {"role": "user", "content": prompt}]
 
@@ -78,12 +79,13 @@ class Chat:
         r = route(question, [m["content"] for m in history if m["role"] == "user"])
         chunks = await asyncio.to_thread(retrieve, self.index, self.settings, r)
         yield "meta", {"profile": r.profile}
-        verifier = Verifier("\n".join(f"{c['text']}\n{c['url']}" for c in chunks), r.project)
+        about = r.project or (chunks[0]["project_name"] if chunks else "")
+        verifier = Verifier("\n".join(f"{c['text']}\n{c['url']}" for c in chunks), about)
         parts: list[str] = []
         if chunks:
             sentences = Sentences()
             async with self.slots:
-                async for token in self.llm.stream(build_messages(question, history, chunks, r.project)):
+                async for token in self.llm.stream(build_messages(question, history, chunks, about)):
                     for s in sentences.feed(token):
                         if ok := verifier.check(s):
                             parts.append(ok)
