@@ -1,10 +1,9 @@
 /*
  * Let it snow: an opt-in winter Easter egg.
  *
- * Snow falls with wind and gravity and settles on cards, buttons, section edges and along the
- * bottom of the screen. Drag through settled snow to scoop up a snowball, throw it or roll it to
- * make it bigger, then stack three (or press "Build snowman") to make a snowman you can dress,
- * move and remove.
+ * Snow falls with wind and gravity and settles into a drift along the bottom of the screen
+ * (CONFIG.surfaces can add elements too). Drag through the drift to scoop up a snowball, throw it
+ * or roll it to make it bigger, then stack three to make a snowman you can drag around.
  *
  * Loaded on demand by seasons.js (nav snowflake button or Ctrl+Shift+S) and exposes
  * window.LetItSnow = { start, stop, isOn }. No dependencies; everything is drawn on one fixed
@@ -18,7 +17,7 @@
  *   Snowball, Puffs   snowball and snow-dust physics                        (physics)
  *   Snowman           the snowman: model, animation and drawing
  *   Renderer          draws piles, flakes, snowballs and dust
- *   SnowControlPanel  floating controls and the intro message             (DOM)
+ *   SnowMessage       the intro message                                    (DOM)
  *   App               input, the animation loop, start/stop
  */
 (() => {
@@ -27,8 +26,9 @@
 
   /* ====================== CONFIG ====================== */
   const CONFIG = {
-    // Where snow settles. Sections count only when they draw a top border (a section boundary).
-    surfaces: '.card, .btn, nav .fx, section',
+    // Elements snow settles on, besides the bottom of the screen. Empty: only the bottom drift.
+    // (e.g. '.card, .btn' would let it settle on cards and buttons too.)
+    surfaces: '',
     col: 4,                 // heightmap column width, px
     density: 95,            // flakes per 1600×1000 px of screen
     surfaceMax: 9,          // tallest pile on an element, px (kept low so it never covers content)
@@ -38,16 +38,11 @@
     maxBalls: 10,
     maxRadius: 46,
     message: 'Let it snow! ❄ Collect some snow and build your own snowman.',
-    accessories: [['eyes', 'Eyes'], ['nose', 'Carrot nose'], ['buttons', 'Buttons'], ['arms', 'Arms'], ['scarf', 'Scarf'], ['hat', 'Hat']]
+    accessories: ['eyes', 'nose', 'buttons', 'arms', 'scarf', 'hat']   // the snowman wears all of these
   };
-  const KEY = { paused: 'let-it-snow-paused', panel: 'let-it-snow-panel' };
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const ss = {
-    get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
-    set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }
-  };
 
   /* ====================== SnowAccumulation ====================== */
   // One surface = one element's top edge (or the bottom of the screen) with a heightmap of snow.
@@ -112,10 +107,10 @@
   class SnowAccumulation {
     constructor() { this.list = []; this.ground = new Surface(null); this.live = []; }
     // Find the elements snow can sit on. Keeps the snow already on elements found before.
-    collect(skip) {
+    collect() {
       const old = new Map(this.list.map(s => [s.el, s]));
-      this.list = [...document.querySelectorAll(CONFIG.surfaces)]
-        .filter(el => !skip.contains(el) && (el.tagName !== 'SECTION' || parseFloat(getComputedStyle(el).borderTopWidth) > 0))
+      this.list = [...(CONFIG.surfaces ? document.querySelectorAll(CONFIG.surfaces) : [])]
+        .filter(el => (el.tagName !== 'SECTION' || parseFloat(getComputedStyle(el).borderTopWidth) > 0))
         .map(el => old.get(el) || new Surface(el));
     }
     // Measure every surface; `live` keeps the ones on screen, ground last. Surfaces that have
@@ -227,7 +222,7 @@
       this.r = radii;                 // [base, middle, head]
       this.x = x; this.y = y;         // base ball centre
       this.vy = 0; this.on = null; this.held = false;
-      this.wear = Object.fromEntries(CONFIG.accessories.map(([k]) => [k, true]));
+      this.wear = Object.fromEntries(CONFIG.accessories.map(k => [k, true]));
       this.phase = Math.random() * 6.28;
       this.blinkAt = 0; this.nextBlink = performance.now() / 1000 + rnd(2, 4);
       this.dustIn = rnd(0.6, 1.4);
@@ -382,91 +377,27 @@
     }
   };
 
-  /* ====================== SnowControlPanel ====================== */
-  class SnowControlPanel {
-    constructor(app) {
-      this.app = app;
+  /* ====================== SnowMessage ====================== */
+  // The short line shown when the snow starts (and when a snowman is finished).
+  class SnowMessage {
+    constructor() {
       const el = this.el = document.createElement('div');
-      el.className = 'lis-panel';
-      el.setAttribute('role', 'region');
-      el.setAttribute('aria-label', 'Let it snow controls');
-      el.innerHTML = `
-        <div class="lis-head">
-          <button type="button" class="lis-title" data-act="fold" aria-expanded="true" aria-controls="lis-body"><span aria-hidden="true">❄</span> Let it snow</button>
-          <button type="button" class="lis-x" data-act="close" aria-label="Turn snow off" title="Turn snow off (Ctrl+Shift+S)">×</button>
-        </div>
-        <div class="lis-body" id="lis-body">
-          <p class="lis-hint" aria-live="polite"></p>
-          <div class="lis-row">
-            <button type="button" data-act="pause" aria-pressed="false">Pause snowfall</button>
-            <button type="button" data-act="clear">Clear snow</button>
-          </div>
-          <div class="lis-row">
-            <button type="button" data-act="roll">Roll a snowball</button>
-            <button type="button" data-act="build">Build snowman</button>
-          </div>
-          <div class="lis-man" hidden>
-            <div class="lis-chips" role="group" aria-label="Snowman accessories">
-              ${CONFIG.accessories.map(([k, l]) => `<button type="button" class="lis-chip" data-wear="${k}" aria-pressed="true">${l}</button>`).join('')}
-            </div>
-            <button type="button" data-act="remove">Remove snowman</button>
-          </div>
-        </div>`;
-      this.toast = document.createElement('div');
-      this.toast.className = 'lis-toast';
-      this.toast.setAttribute('role', 'status');
-      el.addEventListener('click', e => this.click(e));
-      document.body.append(el, this.toast);
-      const pref = ss.get(KEY.panel); // folded by default on phones, where it would cover the page
-      this.fold(pref ? pref === 'folded' : matchMedia('(max-width: 640px)').matches);
-    }
-    click(e) {
-      const b = e.target.closest('button');
-      if (!b) return;
-      const a = this.app, act = b.dataset.act, wear = b.dataset.wear;
-      if (wear) { a.wear(wear); return; }
-      if (act === 'fold') this.fold(b.getAttribute('aria-expanded') === 'true');
-      else if (act === 'close') a.stop(true);
-      else if (act === 'pause') a.setPaused(!a.paused);
-      else if (act === 'clear') a.clearSnow();
-      else if (act === 'roll') a.rollBall();
-      else if (act === 'build') a.buildSnowman();
-      else if (act === 'remove') a.removeSnowman();
-    }
-    fold(folded) {
-      this.el.classList.toggle('folded', folded);
-      this.el.querySelector('[data-act=fold]').setAttribute('aria-expanded', !folded);
-      ss.set(KEY.panel, folded ? 'folded' : 'open');
-    }
-    // Reflect the app's state: pause label, what to do next, snowman accessories.
-    update() {
-      const a = this.app, q = s => this.el.querySelector(s);
-      const p = q('[data-act=pause]');
-      p.setAttribute('aria-pressed', a.paused); p.textContent = a.paused ? 'Resume snowfall' : 'Pause snowfall';
-      const loose = a.balls.filter(b => !b.held).length;
-      q('[data-act=build]').disabled = loose < 3;
-      q('[data-act=build]').title = loose < 3 ? `Roll ${3 - loose} more snowball${3 - loose === 1 ? '' : 's'} first` : 'Stack your three biggest snowballs';
-      q('.lis-man').hidden = !a.snowman;
-      if (a.snowman) this.el.querySelectorAll('[data-wear]').forEach(c => c.setAttribute('aria-pressed', a.snowman.wear[c.dataset.wear]));
-      const hint = a.snowman ? 'Drag your snowman to move it. Dress it below.'
-        : loose >= 3 ? 'Drop one snowball onto another to stack them, or press Build snowman.'
-        : loose ? 'Throw it, or roll it along the snow to make it bigger.'
-        : 'Drag through settled snow to scoop up a snowball.';
-      const h = q('.lis-hint');
-      if (h.textContent !== hint) h.textContent = hint;
+      el.className = 'lis-toast';
+      el.setAttribute('role', 'status');
+      document.body.append(el);
     }
     say(text) {
-      this.toast.textContent = text;
-      this.toast.classList.add('on');
+      this.el.textContent = text;
+      this.el.classList.add('on');
       clearTimeout(this.tt);
-      this.tt = setTimeout(() => this.toast.classList.remove('on'), 4200);
+      this.tt = setTimeout(() => this.el.classList.remove('on'), 4200);
     }
-    remove() { clearTimeout(this.tt); this.el.remove(); this.toast.remove(); }
+    remove() { clearTimeout(this.tt); this.el.remove(); }
   }
 
   /* ====================== App ====================== */
   const App = {
-    on: false, paused: false, balls: [], snowman: null,
+    on: false, balls: [], snowman: null,
 
     start() {
       if (this.on) return;
@@ -481,10 +412,9 @@
       this.acc = new SnowAccumulation();
       this.snow = new SnowfallEngine(this.acc);
       this.puffs = new Puffs();
-      this.panel = new SnowControlPanel(this);
+      this.msg = new SnowMessage();
       this.ptr = { x: -1e4, y: -1e4, vx: 0, vy: 0, on: false, hist: [] };
       this.grab = null; this.eat = false; this.last = 0; this.raf = 0;
-      this.paused = ss.get(KEY.paused) === '1';
       this.resize();
       this.acc.dustAll(this.still.matches ? 5 : 2.2, this.still.matches ? 14 : 8);
 
@@ -507,8 +437,7 @@
       this.mo = new MutationObserver(() => this.kick());
       this.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-      this.panel.update();
-      this.panel.say(CONFIG.message);
+      this.msg.say(CONFIG.message);
       dispatchEvent(new CustomEvent('letitsnow', { detail: { on: true } }));
       this.kick();
     },
@@ -520,7 +449,7 @@
       cancelAnimationFrame(this.raf); this.raf = 0;
       clearTimeout(this.rt);
       this.ac.abort(); this.mo.disconnect();
-      this.cv.remove(); this.panel.remove();
+      this.cv.remove(); this.msg.remove();
       this.balls = []; this.snowman = null; this.grab = null;
       document.documentElement.classList.remove('lis-grabbing');
       dispatchEvent(new CustomEvent('letitsnow', { detail: { on: false } }));
@@ -533,7 +462,7 @@
       this.W = innerWidth; this.H = innerHeight;
       this.cv.width = this.W * dpr; this.cv.height = this.H * dpr;
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      this.acc.collect(this.panel.el);
+      this.acc.collect();
       this.acc.measure(this.W, this.H);
       this.snow.resize(this.W, this.H);
       this.kick();
@@ -545,7 +474,7 @@
     busy() {
       if (document.hidden) return false;
       const still = this.still.matches;
-      return (!this.paused && !still) || this.grab || this.puffs.p.length
+      return !still || this.grab || this.puffs.p.length
         || this.balls.some(b => b.moving) || (this.snowman && (!still || this.snowman.held || !this.snowman.on));
     },
     kick() { if (this.on && !this.raf && !document.hidden) this.raf = requestAnimationFrame(ts => this.frame(ts)); },
@@ -560,7 +489,7 @@
       let nav = 0;
       for (const n of document.querySelectorAll('nav')) { const b = n.getBoundingClientRect(); if (b.width && b.top <= 1 && b.bottom > nav) nav = b.bottom; }
       this.acc.measure(W, H, nav);
-      if (!this.paused && !still) this.snow.step(dt, t, W, H, this.ptr);
+      if (!still) this.snow.step(dt, t, W, H, this.ptr);
       this.stepBalls(dt);
       if (this.snowman) this.stepSnowman(dt, t, still);
       this.puffs.step(dt);
@@ -578,11 +507,10 @@
         Renderer.ball(ctx, b.x, b.y, b.r, b.rot, dark);
       }
       ctx.restore();
-      if (!still || !this.paused) Renderer.flakes(ctx, this.snow.flakes, dark);
+      Renderer.flakes(ctx, this.snow.flakes, dark);
       Renderer.dust(ctx, this.puffs.p, dark);
       const g = this.grab;
       if (g && g.ball) Renderer.ball(ctx, g.ball.x, g.ball.y, g.ball.r, g.ball.rot, dark);
-      if (this.panelDirty) { this.panelDirty = false; this.panel.update(); }
       if (this.busy()) this.kick();
     },
 
@@ -627,7 +555,6 @@
           } else {
             b.vy = 0; b.on = { s, rx: b.x - s.r.left };
             if (hit > 140) this.puffs.burst(b.x, top, 4, 90);
-            this.panelDirty = true;
           }
         }
       }
@@ -643,7 +570,6 @@
         if (bot.on && !top.on && Math.abs(ny) > 0.7 && top.r < bot.r * 1.2 && rel < 1100 && !this.stackedOn(bot, top)) {
           top.on = { ball: bot }; top.vx = top.vy = 0;
           this.puffs.burst(top.x, top.y + top.r, 5, 80);
-          this.panelDirty = true;
           this.checkSnowman(top);
           continue;
         }
@@ -683,8 +609,7 @@
       this.snowman = m;
       this.balls = this.balls.filter(b => !three.includes(b) && !(b.on && three.includes(b.on.ball)));
       this.puffs.burst(m.x, m.y - r0, 16, 160);
-      this.panel.say('You built a snowman! ⛄ Dress it up in the snow panel.');
-      this.panelDirty = true;
+      this.msg.say('You built a snowman! ⛄ Drag it to move it.');
     },
 
     stepSnowman(dt, t, still) {
@@ -744,7 +669,6 @@
 
     down(e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (this.panel.el.contains(e.target)) return;
       const x = e.clientX, y = e.clientY, touch = e.pointerType !== 'mouse';
       this.move(e);
       let grab = null;
@@ -772,7 +696,6 @@
       if (!grab) return;
       this.grab = grab;
       this.eat = true;
-      this.panelDirty = true;
       e.preventDefault();
       document.documentElement.classList.add('lis-grabbing');
       this.kick();
@@ -802,7 +725,6 @@
         this.settle(m.x, m.y, m.r[0], (top, s) => { m.y = top - m.r[0] + 2; m.on = { s, rx: m.x - s.r.left }; });
       }
       if (!this.ptr.on) this.ptr.x = this.ptr.y = -1e4;
-      this.panelDirty = true;
       this.kick();
     },
 
@@ -823,46 +745,6 @@
       const old = loose.sort((p, q) => p.born - q.born)[0];
       this.puffs.burst(old.x, old.y, 10, old.r * 5);
       this.balls = this.balls.filter(b => b !== old && !(b.on && b.on.ball === old));
-    },
-
-    /* ---------- panel actions ---------- */
-    setPaused(v) {
-      this.paused = v; ss.set(KEY.paused, v ? '1' : '0');
-      this.panel.update(); this.kick();
-    },
-    clearSnow() {
-      this.acc.clear();
-      for (const b of this.balls) this.puffs.burst(b.x, b.y, 8, b.r * 5);
-      this.balls = [];
-      this.panel.update(); this.kick();
-    },
-    // Keyboard and touch friendly: roll a snowball along the bottom drift. Successive balls come
-    // out big, medium, small, ready to stack.
-    rollBall() {
-      const sizes = [26, 19, 13], n = this.balls.length % 3, r = sizes[n], G = this.acc.ground;
-      const x = clamp(this.W * (0.25 + 0.25 * n) + rnd(-30, 30), r, this.W - r);
-      G.take(x, r * 1.2, 0.6);
-      const b = new Snowball(x, G.top(x) - r, Math.PI * r * r);
-      b.on = { s: G, rx: x }; b.vx = this.still.matches ? 0 : rnd(-60, 60);
-      this.balls.push(b); this.trim();
-      this.puffs.burst(x, G.r.top, 6, 90);
-      this.panel.update(); this.kick();
-    },
-    buildSnowman() {
-      const loose = this.balls.filter(b => !b.held).sort((p, q) => q.r - p.r);
-      if (loose.length < 3) return;
-      this.makeSnowman(loose.slice(0, 3));
-      this.panel.update(); this.kick();
-    },
-    removeSnowman() {
-      if (!this.snowman) return;
-      this.poof(this.snowman); this.snowman = null;
-      this.panel.update(); this.kick();
-    },
-    wear(k) {
-      if (!this.snowman) return;
-      this.snowman.wear[k] = !this.snowman.wear[k];
-      this.panel.update(); this.kick();
     }
   };
 
