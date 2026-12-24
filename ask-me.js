@@ -9,10 +9,10 @@
   'use strict';
 
   // The deployed service's address, without a trailing slash, e.g. 'https://ask-me.onrender.com'.
-  const API = '';
+  const API = 'https://ask-me-a1mb.onrender.com';
 
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const api = API || (local ? 'http://localhost:8000' : '');
+  const api = local ? 'http://localhost:8000' : API;
   if (!api || document.querySelector('.ask')) return;
 
   const EMAIL = 'vishal632005@gmail.com';
