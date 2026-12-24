@@ -30,10 +30,14 @@ def test_health_is_degraded_when_the_model_is_down(client, model):
 def test_health_notices_a_key_that_lists_models_but_cannot_answer(client, model):
     model.status = 429
     ask(client)
+    llm = client.app.state.llm
+    degraded = {"status": "degraded", "index": True, "model": False, "model_error": 429}
+    assert client.get("/api/health").json() == degraded
+    llm._failed -= 61  # a minute later it tries a real answer, and is refused again
+    assert client.get("/api/health").json() == degraded
     model.status = 200
-    assert client.get("/api/health").json() == {"status": "degraded", "index": True, "model": False, "model_error": 429}
-    ask(client)
-    assert client.get("/api/health").json()["status"] == "ok"
+    llm._failed -= 61
+    assert client.get("/api/health").json() == {"status": "ok", "index": True, "model": True, "model_error": None}
 
 
 def test_suggestions(client):

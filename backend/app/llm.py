@@ -32,8 +32,18 @@ class LLM:
             return ok
         try:
             # A valid key can list models and still be refused an answer (no plan, no credit, rate limit).
-            if self.last_error and time.monotonic() - self._failed < 60:
-                return False
+            # So after a failure, only a real answer counts as recovered: ask for one word, once a minute.
+            if self.last_error:
+                if time.monotonic() - self._failed < 60:
+                    return False
+                try:
+                    async for _ in self.stream([{"role": "user", "content": "Say OK."}], max_tokens=1):
+                        pass
+                    ok = True
+                except ModelUnavailable:
+                    return False
+                self._checked = (time.monotonic(), ok)
+                return ok
             path = "api/tags" if self.s.llm_provider == "ollama" else "models"
             ok = (await self.http.get(path, timeout=8)).is_success
         except httpx.HTTPError:
@@ -41,13 +51,14 @@ class LLM:
         self._checked = (time.monotonic(), ok)
         return ok
 
-    async def stream(self, messages: list[dict]) -> AsyncIterator[str]:
+    async def stream(self, messages: list[dict], max_tokens: int = 0) -> AsyncIterator[str]:
         ollama = self.s.llm_provider == "ollama"
+        limit = max_tokens or self.s.llm_max_tokens
         body: dict = {"model": self.s.llm_model, "messages": messages, "stream": True}
         if ollama:
-            body["options"] = {"temperature": 0.2, "num_predict": self.s.llm_max_tokens, "num_ctx": 8192}
+            body["options"] = {"temperature": 0.2, "num_predict": limit, "num_ctx": 8192}
         else:
-            body |= {"temperature": 0.2, "max_tokens": self.s.llm_max_tokens}
+            body |= {"temperature": 0.2, "max_tokens": limit}
         try:
             async with self.http.stream("POST", "api/chat" if ollama else "chat/completions", json=body) as r:
                 if not r.is_success:
