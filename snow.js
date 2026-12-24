@@ -324,6 +324,7 @@
   /* ====================== Snowplow ====================== */
   // When the bottom drift gets too deep a snowplow drives across, right to left: its blade scrapes
   // the drift up, snow heaps against the blade and spills over, and the dump bed fills as it goes.
+  // Snowmen in its way collapse and are swept up too.
   // Wheels turn with the distance driven, the body rocks on its springs, the beacon flashes and
   // the exhaust puffs. Drawn in code in local units (front of the blade at x 0, ground at y 0).
   class Snowplow {
@@ -338,7 +339,7 @@
       this.smoke = []; this.smokeIn = 0; this.bounce = 0; this.bv = 0;
     }
     get done() { return this.x < -this.len - 40; }
-    step(dt, G, puffs, keep) {
+    step(dt, G, puffs) {
       this.t += dt;
       // pull away, cruise (a little slower when the blade is loaded), keep rolling off screen
       const load = clamp(this.blade / 1800, 0, 1), vmax = 230 - 70 * load;
@@ -347,7 +348,7 @@
       this.x -= dx; this.dist += dx;
       // scrape the drift under the blade
       const s = this.s, a = this.x - 2 * s, b = this.x + 24 * s;
-      if (G.h && b > 0 && !keep(a, b)) {  // (snow under a snowman stays put)
+      if (G.h && b > 0) {
         const got = G.take((a + b) / 2, (b - a) / 2, 0.5);
         this.blade += got;
         if (got > 2 && Math.random() < 0.8) { // spray off the top of the heap
@@ -902,7 +903,7 @@
     },
     stackedOn(bot, top) { for (let b = bot; b && b.on; b = b.on.ball) if (b === top) return true; return false; },
 
-    // The snowplow: called when the drift is too deep; sweeps loose snowballs on the ground too.
+    // The snowplow: called when the drift is too deep; sweeps up snowballs and knocks down snowmen.
     stepPlow(dt, t, still) {
       const G = this.acc.ground;
       if (!this.plow) {
@@ -914,7 +915,13 @@
         this.plow = new Snowplow(this.W, this.H);
       }
       const p = this.plow;
-      p.step(dt, G, this.puffs, (a, b) => this.snowmen.some(m => m.on && m.on.s === G && m.x + m.r[0] * 0.7 > a && m.x - m.r[0] * 0.7 < b));
+      p.step(dt, G, this.puffs);
+      // A snowman in its path collapses as the blade hits it, and its snow goes in with the rest.
+      for (const m of this.snowmen) {
+        if (m.held || !(m.on && m.on.s === G) || m.x + m.r[0] * 0.8 < p.x) continue;
+        this.crumble(m);
+        p.blade += Math.PI * (m.r[0] ** 2 + m.r[1] ** 2) * 0.5;
+      }
       for (const b of this.balls) {
         if (b.held || !(b.on && b.on.s === G)) continue;
         if (b.x + b.r > p.x - 4 && b.x - b.r < p.x + 24 * p.s) {   // scooped up by the blade

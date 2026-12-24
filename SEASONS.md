@@ -48,7 +48,7 @@ Nothing snow-related loads until the visitor asks for it: the page itself only p
 - When the bottom drift gets too deep (on average `plowAt` × `groundMax`), a snowplow drives across
   from the right: its blade scrapes the drift up and sprays snow, the dump bed fills, the wheels
   turn, the body bounces on its springs, the beacon flashes and the exhaust puffs. It scoops up
-  loose snowballs in its way and drives behind snowmen, leaving them standing. Then the snow builds
+  loose snowballs in its way, and snowmen it reaches collapse and are swept up with the drift. Then the snow builds
   up again. With reduced motion the drift is simply cleared.
 - Up to four snowmen can stand at once; building a fifth makes the oldest crumble.
 - Dropping or throwing a third snowball onto a snowman knocks it down: it crumbles into a heap of
