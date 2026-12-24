@@ -10,5 +10,8 @@ Vishal worked as a freelance software engineer on ELLIE, a textile accounting pl
 ## ELLIE: the tenant-isolation bug
 ELLIE serves several client companies (tenants) from one system. Vishal found and fixed a tenant-isolation bug in the assistant's data-retrieval path. After the fix, each client sees only its own records. The cause of the bug and the details of the fix are not described.
 
-## ELLIE: testing, deployment and monitoring
-Vishal wrote 50+ automated Pytest tests across the database layer, security endpoints and billing workflows. He containerised the services with Docker Compose, automated tests and deployment with GitHub Actions, and added Prometheus metrics and structured JSON logging. ELLIE's code is not public.
+## ELLIE: testing
+Vishal wrote 50+ automated Pytest tests across the database layer, security endpoints and billing workflows. GitHub Actions runs the tests automatically.
+
+## ELLIE: deployment and monitoring
+Vishal containerised ELLIE's services with Docker Compose and automated deployment with GitHub Actions. For monitoring he added Prometheus metrics and structured JSON logging. ELLIE's code is not public.

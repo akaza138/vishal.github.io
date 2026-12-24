@@ -7,8 +7,8 @@ section: ai_ml_project
 ---
 ## Emmi: which models it uses
 Emmi is a live handwriting recognition app built by Vishal. It uses three neural networks.
-- A NumPy neural network written from scratch, with 784 inputs, 192 hidden units and 60 outputs. It recognises single drawn characters: digits, letters and math symbols. It runs live in the browser from exported JSON weights.
-- A character CNN built in PyTorch and trained on EMNIST Balanced (47 classes).
+- A NumPy neural network written from scratch, with 784 inputs, 192 hidden units and 60 outputs. It recognises single drawn characters: digits, letters and math symbols. It scored 98.2% validation accuracy on generated glyphs, not real handwriting. It runs live in the browser from exported JSON weights.
+- A character CNN built in PyTorch and trained on EMNIST Balanced (47 classes). No accuracy figure is given for this model.
 - A notes reader: a CNN feeding a two-layer BiLSTM, trained with CTC loss on about 38,000 IAM word images. Its character error rate on IAM validation is 9.7%.
 
 ## Emmi: why a CNN + BiLSTM with CTC

@@ -36,7 +36,7 @@ NAMES = sorted({*PHRASES, *_rest.split()}, key=len, reverse=True)
 TECH_RE = re.compile(r"(?<![\w.])(" + "|".join(map(re.escape, NAMES)) + r")(?![\w+#]|\.\w)", re.I)
 NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
 URL = re.compile(r"(?:https?://|www\.)[^\s)\]>\"']+|[\w.+-]+@[\w-]+\.[\w.]+", re.I)
-NEGATION = re.compile(r"\b(no|not|never|without|cannot|unavailable|unverified)\b|n't\b", re.I)
+NEGATION = re.compile(r"\b(no|not|nothing|none|never|without|cannot|unavailable|unverified)\b|n't\b", re.I)
 # Orchestrator is unfinished, so nothing may say that a part of it is done.
 FINISHED = re.compile(
     r"\b(has|have|already|fully|now)\s+(been\s+)?(implement|built|complet|finish|shipp|deploy|releas|creat|develop|deliver)\w*"
@@ -44,6 +44,9 @@ FINISHED = re.compile(
     r"|\bimplemented\b[^.]*:\s*$",
     re.I,
 )
+LABELLED_DONE = re.compile(r"^\W*(implemented|completed?|finished|done)\b", re.I)
+# Parts that exist only as a design. Naming one needs a word such as "planned" beside it or in its list's lead-in.
+UNBUILT = re.compile(r"\b(multi-agent|planner|replan\w*|delegat\w+|verifier|retrieval|rag|own branch|separate branch\w*|git-(style|based)|approval|approve\w*)\b", re.I)
 UNDERWAY = re.compile(r"\b(plan(s|ned|ning)?|design\w*|specif\w+|being|in progress|underway|unfinished|yet)\b", re.I)
 MD_LINK = re.compile(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]*\)")
 ITEM = re.compile(r"^\s*([-*•]|\d+[.)])\s")
@@ -67,11 +70,12 @@ def numbers_in(text: str) -> set[str]:
 class Verifier:
     def __init__(self, context: str, project: str = ""):
         self.project = project
-        self.orphans = False  # inside a list whose lead-in was dropped
+        self.orphans: int | None = None  # indent of a dropped lead-in whose list is still arriving
         self.context = context.lower()
         self.numbers = numbers_in(context)
         self.tech = tech_in(context)
         self.dropped: list[str] = []
+        self.status_given = False  # the lead-in above says that what follows is unfinished
 
     def problem(self, sentence: str) -> str:
         """Why this sentence is not supported, or an empty string."""
@@ -90,18 +94,25 @@ class Verifier:
             if FULL_TRANSLATION.search(plain):
                 return "claim"
             about = "Orchestrator" in plain or (self.project == "Orchestrator" and not re.search(r"Emmi|SYNC|ELLIE", plain))
-            if about and FINISHED.search(plain) and not UNDERWAY.search(plain):
+            if about and (LABELLED_DONE.search(plain) or (FINISHED.search(plain) and not UNDERWAY.search(plain))):
+                return "status"
+            if about and UNBUILT.search(plain) and not UNDERWAY.search(plain) and not (self.status_given and ITEM.match(plain)):
                 return "status"
         return ""
 
     def check(self, sentence: str) -> str:
         sentence = MD_LINK.sub(r"\1", redact_phones(sentence))
-        if self.orphans and (ITEM.match(sentence) or not sentence.strip()):
+        indent = len(sentence) - len(sentence.lstrip())
+        if self.orphans is not None and (not sentence.strip() or (ITEM.match(sentence) and indent > self.orphans)):
             return ""
-        self.orphans = False
+        self.orphans = None
         why = self.problem(sentence)
+        in_list = ITEM.match(sentence) and not sentence.rstrip(" *_\n").endswith(":")
+        if sentence.strip() and not (self.status_given and in_list):
+            self.status_given = bool(UNDERWAY.search(sentence))
         if why:
-            self.orphans = sentence.rstrip(" *_\n").endswith(":")
+            if sentence.rstrip(" *_\n").endswith(":"):
+                self.orphans = indent if ITEM.match(sentence) else -1
             log.debug("dropped (%s): %s", why, sentence.strip())
             self.dropped.append(why)
             return "\n" if sentence.endswith("\n") else ""

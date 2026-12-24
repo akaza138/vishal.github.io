@@ -39,7 +39,10 @@ def build_messages(question: str, history: list[dict], chunks: list[dict]) -> li
     past = [{"role": m["role"], "content": m["content"][:600]} for m in history[-6:]]
     while past and past[0]["role"] != "user":
         past.pop(0)
-    prompt = f"Reference notes about Vishal:\n<notes>\n{notes}\n</notes>\n\nVisitor's question: {question}"
+    status = ""
+    if any(c["project_name"] == "Orchestrator" for c in chunks):
+        status = "\n(If you mention Orchestrator's features, say for each whether it is being built, specified or planned.)"
+    prompt = f"Reference notes about Vishal:\n<notes>\n{notes}\n</notes>\n\nVisitor's question: {question}{status}"
     return [{"role": "system", "content": SYSTEM}, *past, {"role": "user", "content": prompt}]
 
 

@@ -47,7 +47,8 @@ def test_sentences_split_across_tokens_and_lose_nothing():
 @pytest.mark.parametrize("sentence,ok", [
     ("Vishal has implemented the desktop app interface.", False),
     ("The planner is already working.", False),
-    ("Each new agent is built on its own branch.", True),
+    ("Each new agent is built on its own branch.", False),  # planned, so it needs saying
+    ("Each new agent would get its own branch, by design.", True),
     ("The approval protocol is specified but not implemented.", True),
     ("The interface is being built.", True),
 ])
@@ -59,6 +60,25 @@ def test_a_dropped_lead_in_takes_its_list_with_it():
     v = Verifier(CONTEXT, "Orchestrator")
     lines = ["Vishal has implemented these parts:\n", "\n", "- Chat\n", "- Audit log\n", "\n", "The rest is planned.\n"]
     assert "".join(map(v.check, lines)).strip() == "The rest is planned."
+
+
+def test_only_the_dropped_items_own_list_is_removed():
+    v = Verifier(CONTEXT, "Orchestrator")
+    lines = ["- **Implemented (being built)**:\n", "  - Chat\n", "- **Planned**:\n", "  - Verifier\n"]
+    assert "".join(map(v.check, lines)).lstrip("\n") == "- **Planned**:\n  - Verifier\n"
+    assert v.check("- Implemented: nothing yet\n")
+
+
+def test_orchestrators_planned_features_need_a_status():
+    def run(*lines):
+        v = Verifier(CONTEXT, "Orchestrator")
+        return "".join(map(v.check, lines))
+
+    assert "verifier" not in run("It includes:\n", "- A chat interface\n", "- A separate verifier\n")
+    assert "planner" not in run("Orchestrator uses a planner to split work.\n")
+    for lead in ("Planned:\n", "- **Being designed**:\n", "Several parts are still planned. "):
+        assert "verifier" in run(lead, "  - A separate verifier\n")
+    assert "planner" not in run("Planned:\n", "- RAG\n", "\n", "It has a planner.\n")
 
 
 def test_placeholder_links_become_plain_text():
