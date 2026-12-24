@@ -1,8 +1,13 @@
+from pathlib import Path
+
 import pytest
 
 from app.grounding import Sentences, Verifier
 
 CONTEXT = "Emmi uses PyTorch and PostgreSQL. 9.7% error rate on 31,200 glyphs. Code: https://github.com/akaza138/emmi"
+
+# The real notes, so that these tests also show that true sentences get through.
+NOTES = (Path(__file__).parents[1] / "knowledge/docs/orchestrator.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("sentence", [
@@ -53,17 +58,17 @@ def test_sentences_split_across_tokens_and_lose_nothing():
     ("The interface is being built.", True),
 ])
 def test_orchestrator_is_never_described_as_done(sentence, ok):
-    assert (Verifier(CONTEXT, "Orchestrator").problem(sentence) == "") is ok
+    assert (Verifier(NOTES, "Orchestrator").problem(sentence) == "") is ok
 
 
 def test_a_dropped_lead_in_takes_its_list_with_it():
-    v = Verifier(CONTEXT, "Orchestrator")
+    v = Verifier(NOTES, "Orchestrator")
     lines = ["Vishal has implemented these parts:\n", "\n", "- Chat\n", "- Audit log\n", "\n", "The rest is planned.\n"]
     assert "".join(map(v.check, lines)).strip() == "The rest is planned."
 
 
 def test_only_the_dropped_items_own_list_is_removed():
-    v = Verifier(CONTEXT, "Orchestrator")
+    v = Verifier(NOTES, "Orchestrator")
     lines = ["- **Implemented (being built)**:\n", "  - Chat\n", "- **Planned**:\n", "  - Verifier\n"]
     assert "".join(map(v.check, lines)).lstrip("\n") == "- **Planned**:\n  - Verifier\n"
     assert v.check("- Implemented: nothing yet\n")
@@ -71,7 +76,7 @@ def test_only_the_dropped_items_own_list_is_removed():
 
 def test_orchestrators_planned_features_need_a_status():
     def run(*lines):
-        v = Verifier(CONTEXT, "Orchestrator")
+        v = Verifier(NOTES, "Orchestrator")
         return "".join(map(v.check, lines))
 
     assert "verifier" not in run("It includes:\n", "- A chat interface\n", "- A separate verifier\n")
@@ -90,3 +95,24 @@ def test_a_sentence_said_again_is_dropped():
     first = "It is specified to have a Python backend that serves models, and an interface. "
     assert v.check(first.replace("a Python", "a")) and not v.check(first.replace("a Python", "a").replace("specified", "planned"))
     assert v.dropped == ["repeat"]
+
+
+def test_invented_orchestrator_features_are_dropped_in_an_aside():
+    v = Verifier(NOTES)
+    answer = """He is building Orchestrator, an offline AI agent workbench. Its features include:
+- A plugin system for adding new AI agents
+- A task scheduler for running AI agents
+
+All of these features are planned."""
+    kept = "".join(v.check(line) for line in answer.replace("workbench. ", "workbench.\n").splitlines(keepends=True))
+    assert "Orchestrator, an offline" in kept and "plugin" not in kept and "scheduler" not in kept and "include" not in kept
+
+
+@pytest.mark.parametrize("sentence,ok", [
+    ("The following features are being built:", True),
+    ("- Being built: a planner that splits a request into steps.", True),
+    ("- Being built: a plugin marketplace with user accounts.", False),
+    ("It is being built with a web interface.", False),
+])
+def test_orchestrator_features_must_be_in_its_notes(sentence, ok):
+    assert (Verifier(NOTES, "Orchestrator").problem(sentence) == "") is ok

@@ -14,3 +14,8 @@ section: skills
 - SQLite: Emmi, and part of the stack for Orchestrator.
 - Docker Compose, GitHub Actions and Prometheus: ELLIE. GitHub Actions also tests Emmi.
 - AWS (EC2, S3): listed as a skill. No project is named for it.
+
+## Emmi and SYNC AI: projects that combine machine learning or AI with web development
+- Emmi: a live web app that serves handwriting recognition models Vishal trained himself.
+- SYNC AI: a Next.js web app that calls the Claude API and shows a 3D avatar in the browser. It is a prototype.
+- ELLIE: a FastAPI backend with an LLM assistant for accounting questions. This is freelance work, not a personal project.

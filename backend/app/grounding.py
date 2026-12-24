@@ -50,6 +50,12 @@ UNBUILT = re.compile(r"\b(multi-agent|planner|replan\w*|delegat\w+|verifier|retr
 UNDERWAY = re.compile(r"\b(plan(s|ned|ning)?|design\w*|specif\w+|being|in progress|underway|unfinished|yet)\b", re.I)
 MD_LINK = re.compile(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]*\)")
 ITEM = re.compile(r"^\s*([-*•]|\d+[.)])\s")
+WORD = re.compile(r"[a-z][\w'-]*")
+PROJECT = re.compile(r"\b(Orchestrator|Emmi|SYNC|ELLIE)\b", re.I)
+# Words that a true sentence about Orchestrator may add to the notes without adding a claim.
+GLUE = set("""a an the and or of to in on for with by as at it its is are was be been being has have will would that this these
+those which who where each all so far yet not no any part parts feature features following include includes including current
+currently rest vishal vishal's he his him also working work main goal called named status implemented listed below available""".split())
 FULL_TRANSLATION = re.compile(r"\b(complete|full|fully|real-time)\b.{0,40}\bsign[- ]language translat", re.I)
 
 
@@ -75,6 +81,8 @@ class Verifier:
         self.numbers = numbers_in(context)
         self.tech = tech_in(context)
         self.dropped: list[str] = []
+        self.stems = {w[:5] for w in WORD.findall(self.context)}
+        self.topic = project  # the project that the answer is talking about
         self.said: list[set[str]] = []  # the words of each longer sentence so far
         self.status_given = False  # the lead-in above says that what follows is unfinished
 
@@ -94,12 +102,26 @@ class Verifier:
                 return "technology"
             if FULL_TRANSLATION.search(plain):
                 return "claim"
-            about = "Orchestrator" in plain or (self.project == "Orchestrator" and not re.search(r"Emmi|SYNC|ELLIE", plain))
+            named = {n.lower() for n in PROJECT.findall(plain)}
+            about = "orchestrator" in named or (not named and self.topic.lower() == "orchestrator")
             if about and (LABELLED_DONE.search(plain) or (FINISHED.search(plain) and not UNDERWAY.search(plain))):
                 return "status"
             if about and UNBUILT.search(plain) and not UNDERWAY.search(plain) and not (self.status_given and ITEM.match(plain)):
                 return "status"
+            if about and self.invents(plain):
+                return "invented"
         return ""
+
+    def invents(self, sentence: str) -> bool:
+        """Whether a sentence about Orchestrator says something that its notes do not.
+
+        Its notes are short and it is unfinished, so a model tends to fill in likely features."""
+        if sentence.rstrip(" *_\n").endswith(":") and self.project != "Orchestrator":
+            return True  # an aside about Orchestrator needs no feature list
+        if re.search(r"\bweb\b", sentence, re.I):
+            return True  # it is a desktop app
+        said = [w for w in WORD.findall(sentence.lower()) if w not in GLUE]
+        return len(said) > 1 and sum(w[:5] in self.stems for w in said) < 0.75 * len(said)
 
     def repeats(self, sentence: str) -> bool:
         """Whether this is an earlier sentence again with a word or two changed."""
@@ -117,6 +139,8 @@ class Verifier:
         if self.orphans is not None and (not sentence.strip() or (ITEM.match(sentence) and indent > self.orphans)):
             return ""
         self.orphans = None
+        if names := PROJECT.findall(sentence):
+            self.topic = names[-1]
         why = self.problem(sentence) or ("repeat" if self.repeats(sentence) else "")
         in_list = ITEM.match(sentence) and not sentence.rstrip(" *_\n").endswith(":")
         if sentence.strip() and not (self.status_given and in_list):
