@@ -1,23 +1,72 @@
-# Seasonal effects
+# Seasonal effects and "Let it snow"
 
-A small, dependency-free effect layer for the hero: snow in winter, harvest leaves for Pongal,
-rain in the monsoon and rising diya lights for Diwali. About 8 KB gzipped, loaded only after the
-page is idle (see the small loader at the bottom of `index.html`).
+Two things share the snowflake button in every nav:
+
+- **Let it snow** (`snow.js`, `snow.css`): an opt-in winter Easter egg. Snow falls, settles on the
+  page, and visitors can scoop it into snowballs, throw and roll them, and build a snowman. It's
+  off until someone turns it on.
+- **Ambient seasons** (`seasons.js`): Pongal, monsoon and Diwali play by themselves on their dates.
 
 | File | What it does |
 | --- | --- |
-| `seasons.config.js` | Dates, particle counts, sizes, colours and on/off flag per season. Edit this one. |
-| `seasons.js` | The canvas effect, snow caps and nav toggle. No need to touch it for date changes. |
-| `seasons.css` | Styles for the canvas, caps and toggle. Linked from every page. |
+| `seasons.config.js` | Season dates, colours and on/off flags, plus where `snow.js` lives. Edit this for dates. |
+| `seasons.js` | Picks the season, runs the ambient effects, wires the snowflake button and Ctrl+Shift+S, loads `snow.js` on demand. |
+| `seasons.css` | The ambient canvas and the nav button. Linked from every page. |
+| `snow.js` | Let it snow: snowfall, settled snow, snowballs, snowman, control panel. Tunables in `CONFIG` at the top. |
+| `snow.css` | The snow panel and intro message. Loaded by `snow.js` only when the snow is turned on. |
 
-## Pages
+Nothing snow-related loads until the visitor asks for it: the page itself only pays for
+`seasons.js` (about 4 KB gzipped, loaded after the page is idle). `snow.js` is about 14 KB gzipped.
 
-- Every page sets `<body data-season-target="viewport">`: one fixed canvas over the whole window,
-  under the sticky nav, so the snow follows you down the page.
-- Remove that attribute on `index.html` to go back to hero-only snow (`targets` in the config).
-- To add it to a new page: link `seasons.css` in the head, copy the loader `<script>` from the bottom
-  of any page, add the toggle `<button data-fx-toggle ...>` to its nav, and set
-  `data-season-target="viewport"` on `<body>`.
+## Let it snow
+
+**Turning it on and off**
+
+- The snowflake button in the nav, or **Ctrl+Shift+S** anywhere on the page. (Firefox and Edge use
+  Ctrl+Shift+S for their own screenshot tools, so there the shortcut may not reach the page; the
+  button always works.)
+- A short message appears: "Let it snow! ❄ Collect some snow and build your own snowman."
+- It stays on for the rest of the browser session (sessionStorage), across pages, and is off again
+  in a new session. Pause and the panel's folded state are remembered for the session too.
+- During Pongal, monsoon or Diwali the button controls that season's effect instead; Ctrl+Shift+S
+  still brings the snow, and the seasonal effect steps aside while it's on.
+
+**What visitors can do**
+
+- Snow falls with gravity, gusty wind and a gentle sway; near flakes are bigger and quicker. Moving
+  the mouse stirs the flakes around it.
+- Snow settles on cards, buttons, the nav's buttons, section borders and along the bottom of the
+  screen, building up into soft, uneven banks (kept to a few px on elements so text stays readable).
+- Press on settled snow and drag through it to scoop up a snowball; it grows as it collects. Let go
+  while moving to throw it, or hold still to drop it.
+- Snowballs fall, bounce with a puff of snow, roll along whatever they land on and pick up snow as
+  they roll, knock into each other, and stack when one lands on another.
+- Three stacked snowballs become a snowman (or press **Build snowman** once there are three). It
+  blinks, sways slightly, sheds a little snow dust, and can be dragged somewhere else.
+- The panel (bottom right; folded by default on phones):
+  - Pause / resume snowfall
+  - Clear snow (settled snow and loose snowballs)
+  - Roll a snowball: makes a big, medium or small ball on the bottom drift, so keyboard and
+    touch users can build a snowman too
+  - Build snowman
+  - Snowman accessories: eyes, carrot nose, buttons, arms, scarf, hat
+  - Remove snowman
+  - × turns the snow off
+
+**Things it never does**
+
+- The canvas never takes pointer events. A press only belongs to the snow when it lands on settled
+  snow (at an element's top edge), a snowball or the snowman; any other click, tap, scroll or text
+  selection goes to the page as normal.
+- With reduced motion on, snow doesn't fall: the banks are drawn still and a little deeper, and
+  snowballs and the snowman only move when the visitor moves them. Switching the setting while the
+  page is open is picked up.
+- The loop runs only while something moves and stops when the tab is hidden. Turning the snow off
+  removes the canvas, panel and every listener.
+
+**Tuning** (top of `snow.js`, `CONFIG`): `surfaces` (which elements collect snow), `density`
+(flakes per 1600×1000 px), `surfaceMax` / `groundMax` (bank heights), `gain` (how fast it builds up),
+`gravity`, `maxBalls`, `maxRadius`, the intro `message` and the accessory list.
 
 ## Change season dates or turn one off
 
@@ -26,66 +75,39 @@ Open `seasons.config.js` and edit the season's `ranges` or set `enabled: false`.
 - `"MM-DD"` pairs repeat every year and may wrap the new year (`["12-01", "02-29"]`).
 - `"YYYY-MM-DD"` pairs are one-off, for festivals whose date moves. **Diwali ships with a placeholder
   range (`2027-10-27` to `2027-11-02`); set the real dates before it goes live.**
-- The first enabled season that matches wins, so Pongal (Jan 13–16) sits above winter and replaces
-  the snow for those four days.
+- The first enabled season that matches wins, so Pongal (Jan 13–16) sits above winter.
+- Winter is marked `easterEgg: true`: in its range nothing plays by itself, and the button offers
+  the snow. Outside every range the button still offers the snow.
 
-After editing any of these files, bump its `?v=` value in every page (first 8 characters of the file's
-SHA-1, same as the other scripts) so browsers fetch the new copy:
+## Versions
+
+Every script and stylesheet is linked with `?v=` and the first 8 characters of its SHA-1, so
+browsers fetch the new copy after a change. `snow.js` and `snow.css` are versioned inside
+`seasons.config.js` (the `snow` entry); the others in each page's HTML.
 
 ```sh
-sha1sum seasons.config.js seasons.js seasons.css | cut -c1-8
+sha1sum seasons.config.js seasons.js seasons.css snow.js snow.css | cut -c1-8
 ```
 
-## Add a snow cap to an element
+## Test it
 
-Add the `data-snowcap` attribute:
+- `?snow=on` starts the snow straight away, e.g. `/index.html?snow=on`.
+- `?season=winter|pongal|monsoon|diwali|none` forces a season (`#season-pongal` also works).
+- Things to try: scoop along the top of a card; throw a ball at another; roll three balls with the
+  panel and press Build snowman, or drop them on each other; drag the snowman; toggle accessories;
+  switch the theme; pause and clear; turn on reduced motion in your OS; try it on a phone.
 
-```html
-<a href="#work" class="btn" data-snowcap>View projects</a>
-```
+## Adding a page
 
-The cap is drawn at the element's own width, sits on the flat part of its top edge and only appears
-in a season with `snowcaps: true` (winter). Don't use it on elements with `overflow: hidden`: the cap
-would be clipped. It's already on the orange primary buttons and the padded cards.
+Link `theme.css`, `seasons.css`, copy the snowflake `<button class="fx" data-fx-toggle>` (with its SVG) into the nav from the
+existing pages, and copy the idle loader from the bottom of `index.html`.
 
-## Test each season
+## Ambient seasons
 
-Add `?season=` to the URL:
+- Pongal (Jan 13–16): slow orange and gold sugarcane leaves and kolam dots.
+- Monsoon (Jun 15 – Sep 15): thin diagonal rain streaks at 20% opacity.
+- Diwali (dates in the config): warm diya lights that float up and fade.
 
-- `/?season=winter`
-- `/?season=pongal`
-- `/?season=monsoon`
-- `/?season=diwali`
-- `/?season=none` (no effect)
-
-`#season-winter` style hashes also work, for places that strip query strings.
-
-## Interaction
-
-- Moving the mouse nudges nearby particles out of the way; they ease back to their
-  path. Tune `R` (radius) and `PUSH` (strength) near the top of the interaction block in `seasons.js`.
-- Clicking or tapping anywhere throws a small puff of the season's particles (snowflakes,
-  leaves or sparks) that fades in about a second. Rain ignores the pointer.
-- Hover snow (winter): hovering a button, chip or capped element with a mouse puts a snow cap on it
-  (if it doesn't have one) and keeps a thin stream of small flakes falling from its bottom edge until
-  the pointer leaves, like LeetCode's winter theme. Which elements react is `hoverTargets` in the
-  config.
-- Snow pile (winter, like Claude's holiday input box): flakes that land on a `data-snowpile`
-  element build up along its top edge as an uneven heap (up to 10px). A snowball sits on each heap:
-  drag it with the mouse (or tap it on touch, or just brush the mouse against it) and it rolls,
-  clears a track through the snow and grows as it picks snow up. Falling snow slowly fills the
-  track back in. It's on the contact form card (desktop) and the message box (mobile); add
-  `data-snowpile` to any element to give it one. Tune `MAXH`, `BALL` and friction at the top of the
-  "snow piles" block in `seasons.js`.
-- Pressing a permanent snow cap brushes it off in a burst of snow; it settles back after 6 seconds.
-- All of it is off with reduced motion (a pressed cap still disappears and comes back, without animation), and the canvas still never takes clicks: the pointer is read on
-  `window`.
-
-## Behaviour notes
-
-- The toggle (snowflake icon in both navs) hides the effect and remembers the choice in
-  `localStorage` under `seasonal-effects`. It only appears while a season is active.
-- With reduced motion on, nothing animates: a few static particles and the caps are shown (rain
-  shows nothing). Changing the setting while the page is open is picked up.
-- The animation pauses when the tab is hidden or the hero scrolls out of view, caps the pixel
-  ratio at 2 and redraws on resize. The canvas is `aria-hidden` and ignores the pointer.
+They draw on one fixed canvas, nudge away from the mouse, puff on a click, pause when the tab is
+hidden, and stay still with reduced motion. The snowflake button turns them off and on, remembered
+in localStorage under `seasonal-effects`.

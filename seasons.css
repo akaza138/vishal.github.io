@@ -1,10 +1,8 @@
-/* Seasonal effects (seasons.js). Linked from every page. */
-.season-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-/* case-study pages: fixed over the whole viewport, under the sticky nav (z 10) */
-.season-fx-full{position:fixed;z-index:5}
-[data-snowcap]{position:relative}
-.snowcap{position:absolute;transform-origin:50% 100%;z-index:3;pointer-events:none;fill:#FFFFFF;filter:drop-shadow(0 1px 1.5px #2A1B1240) drop-shadow(0 0 .5px #2A1B1233)}
+/* Seasonal effects (seasons.js) and the nav's snowflake button. Linked from every page.
+   The "Let it snow" Easter egg brings its own styles (snow.css) when it's turned on. */
+.season-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .fx{visibility:hidden;width:40px;height:40px;padding:0;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:12px;background:transparent;color:var(--ink);transition:color .2s,border-color .2s,opacity .2s}
 .fx:hover{color:var(--accent);border-color:var(--accent)}
-.fx[aria-pressed=false]{opacity:.45}
+.fx:not([data-fx-toggle])[aria-pressed=false]{opacity:.45}
+.fx[data-fx-toggle][aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
 .m .fx{width:44px;height:44px}

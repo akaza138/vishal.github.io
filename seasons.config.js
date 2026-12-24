@@ -7,19 +7,15 @@
  * The FIRST enabled season whose range matches wins, so keep short festivals above long seasons.
  *
  * count:    [min, max] particles on desktop; countMobile the same for screens <= 640px wide.
- * duration: [min, max] seconds for one particle to cross the hero (fall for snow/rain, rise for diyas).
+ * duration: [min, max] seconds for one particle to cross the screen (fall for snow/rain, rise for diyas).
  * size:     [min, max] particle size in px.
  * alpha:    [min, max] opacity.
  */
 window.SEASONS_CONFIG = {
-  // Hero-only mode: the canvas covers the first visible one of these. Not used while a page sets
-  // <body data-season-target="viewport"> (every page does now: snow over the whole window).
-  targets: ['#top', '#m-top'],
-  storageKey: 'seasonal-effects', // localStorage key for the on/off toggle
-  // Winter: hovering any of these with a mouse caps it with snow and lets flakes fall from it.
-  hoverTargets: '[data-snowcap], .btn, .chip',
-  // Winter: elements where landing snow piles up (the contact form's message box).
-  pileTargets: '[data-snowpile]',
+  storageKey: 'seasonal-effects', // localStorage key for the ambient seasons' on/off toggle
+  // "Let it snow" Easter egg (snow.js), loaded only when turned on. Its look and physics are tuned
+  // in CONFIG at the top of snow.js. Bump the ?v= values when those files change.
+  snow: { src: 'snow.js?v=62f029b4', css: 'snow.css?v=57ee0662', sessionKey: 'let-it-snow' },
   seasons: [
     {
       id: 'pongal', enabled: true,
@@ -29,13 +25,11 @@ window.SEASONS_CONFIG = {
       colors: ['#C2410C', '#F97316', '#D97706', '#EAB308']
     },
     {
-      id: 'winter', enabled: true,
-      ranges: [['12-01', '02-29']], // to the end of February, leap years included
-      count: [40, 60], countMobile: [20, 25],
-      duration: [9, 19], size: [2, 7], alpha: [0.5, 1],
-      colors: ['#C9D4E0', '#DCE4EE', '#EEF2F7', '#FFFFFF'],
-      snowcaps: true,
-      snowpile: true  // snow builds up on [data-snowpile] elements, with a rollable snowball
+      // Winter doesn't play by itself: it's the opt-in "Let it snow" Easter egg (snow.js), started
+      // from the nav's snowflake button or Ctrl+Shift+S. Outside every range below the button does
+      // the same, so the Easter egg is there all year.
+      id: 'winter', enabled: true, easterEgg: true,
+      ranges: [['12-01', '02-29']] // to the end of February, leap years included
     },
     {
       id: 'monsoon', enabled: true,

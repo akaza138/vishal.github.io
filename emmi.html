@@ -30,10 +30,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .grid{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:64px 64px}
 @media (max-width:767px){.in{padding-left:20px;padding-right:20px}.cs-h1{font-size:72px!important}.cs-avatar{height:auto!important;width:80%;max-width:340px}.cs-net{width:94%!important}.cs-next{font-size:34px!important}}
 </style>
-<link rel="stylesheet" href="seasons.css?v=14a94429">
+<link rel="stylesheet" href="seasons.css?v=796862ca">
 <link rel="stylesheet" href="motion.css?v=00c5f6bb">
 </head>
-<body data-season-target="viewport">
+<body>
 <div style="background: var(--bg); color: var(--ink); font-family: Inter, sans-serif; background-image: radial-gradient(var(--grain) 1px, transparent 1px); background-size: 3px 3px">
 
 <nav style="position: sticky; top: 0; z-index: 10; background: var(--bg-a85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line-soft)">
@@ -51,7 +51,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Type</span><span>Live web app</span></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Reads</span><span>Characters and handwritten notes</span></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl">Stack</span><span>PyTorch, NumPy, ONNX Runtime, FastAPI</span></div>
-<div style="display: flex; gap: 10px; align-items: end; flex-wrap: wrap"><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">GitHub</a><a href="https://emmi-77s1.onrender.com" data-snowcap class="btn" style="background: var(--accent-bg); color: #FFFFFF">Live demo ↗</a></div>
+<div style="display: flex; gap: 10px; align-items: end; flex-wrap: wrap"><a href="https://github.com/akaza138/emmi" class="btn" style="border: 1px solid var(--line-btn); color: var(--ink)">GitHub</a><a href="https://emmi-77s1.onrender.com" class="btn" style="background: var(--accent-bg); color: #FFFFFF">Live demo ↗</a></div>
 </div>
 </header>
 
@@ -135,7 +135,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 <script>
 // Seasonal effects load once the page is idle, so they never compete with first paint.
 addEventListener('load', () => {
-  const go = () => ['seasons.config.js?v=e152bf44', 'seasons.js?v=4701b651'].reduce((p, src) => p.then(() => new Promise(ok => {
+  const go = () => ['seasons.config.js?v=64485714', 'seasons.js?v=14436c4a'].reduce((p, src) => p.then(() => new Promise(ok => {
     const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.body.append(s);
   })), Promise.resolve());
   'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 300);
