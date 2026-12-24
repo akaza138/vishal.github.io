@@ -34,6 +34,7 @@
     density: 120,           // flakes per 1600×1000 px of screen
     surfaceMax: 9,          // tallest pile on an element, px (kept low so it never covers content)
     groundMax: 24,          // tallest drift along the bottom of the screen, px
+    plowAt: 0.7,            // the snowplow comes when the drift averages this share of groundMax
     gain: 2.4,              // how much one flake adds where it lands
     gravity: 1500,          // px/s², snowballs and the snowman
     maxBalls: 10,
@@ -320,6 +321,184 @@
     }
   }
 
+  /* ====================== Snowplow ====================== */
+  // When the bottom drift gets too deep a snowplow drives across, right to left: its blade scrapes
+  // the drift up, snow heaps against the blade and spills over, and the dump bed fills as it goes.
+  // Wheels turn with the distance driven, the body rocks on its springs, the beacon flashes and
+  // the exhaust puffs. Drawn in code in local units (front of the blade at x 0, ground at y 0).
+  class Snowplow {
+    constructor(W, H) {
+      this.s = clamp(Math.min(W / 1500, H / 950), 0.5, 0.8);
+      this.len = 232 * this.s;
+      this.x = W + 30;          // front of the blade, viewport px
+      this.v = 30; this.dist = 0; this.t = 0;
+      this.blade = 0;           // snow heaped against the blade, px²
+      this.bed = 0;             // snow in the dump bed, px²
+      this.cap = W * CONFIG.groundMax * 0.55;
+      this.smoke = []; this.smokeIn = 0; this.bounce = 0; this.bv = 0;
+    }
+    get done() { return this.x < -this.len - 40; }
+    step(dt, G, puffs, keep) {
+      this.t += dt;
+      // pull away, cruise (a little slower when the blade is loaded), keep rolling off screen
+      const load = clamp(this.blade / 1800, 0, 1), vmax = 230 - 70 * load;
+      this.v += clamp(vmax - this.v, -260 * dt, 120 * dt);
+      const dx = this.v * dt;
+      this.x -= dx; this.dist += dx;
+      // scrape the drift under the blade
+      const s = this.s, a = this.x - 2 * s, b = this.x + 24 * s;
+      if (G.h && b > 0 && !keep(a, b)) {  // (snow under a snowman stays put)
+        const got = G.take((a + b) / 2, (b - a) / 2, 0.5);
+        this.blade += got;
+        if (got > 2 && Math.random() < 0.8) { // spray off the top of the heap
+          const hh = (8 + 26 * clamp(this.blade / 1800, 0, 1)) * s;
+          puffs.burst(this.x - 4 * s, G.r.top - hh, 2 + Math.min(4, got / 40), 60 + this.v * 0.5, 0.9);
+        }
+      }
+      // snow works its way from the blade into the bed
+      const move = this.blade * Math.min(1, dt * 1.2);
+      this.blade -= move; this.bed = Math.min(this.cap, this.bed + move);
+      // springs: the load and the road jiggle the body
+      const kick = (Math.sin(this.dist * 0.11) + Math.sin(this.dist * 0.047 + 1.3)) * 0.6;
+      this.bv += (-60 * this.bounce - 6 * this.bv + kick * 40) * dt; this.bounce += this.bv * dt;
+      // exhaust
+      if ((this.smokeIn -= dt) < 0) {
+        this.smokeIn = 0.07;
+        this.smoke.push({ x: this.x + 111 * s, y: G.r.top - 100 * s, vx: rnd(10, 30), vy: rnd(-40, -25), r: 2.5 * s, life: 1 });
+      }
+      for (const q of this.smoke) { q.x += q.vx * dt; q.y += q.vy * dt; q.r += 9 * s * dt; q.life -= dt * 0.9; }
+      this.smoke = this.smoke.filter(q => q.life > 0);
+    }
+    draw(ctx, G, dark) {
+      const s = this.s, gy = G.r.top;   // the road: the bottom of the screen
+      for (const q of this.smoke) {
+        ctx.fillStyle = `rgba(${dark ? '150,150,155' : '110,110,118'},${0.28 * q.life})`;
+        ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.28); ctx.fill();
+      }
+      ctx.save();
+      ctx.translate(this.x, gy); ctx.scale(s, s);
+      const by = -this.bounce * 1.2 - 1;     // body offset from the springs
+      const orange = (y0, y1, light = '#FFA53A', mid = '#F28A1A', deep = '#C9650C') => {
+        const g = ctx.createLinearGradient(0, y0, 0, y1);
+        g.addColorStop(0, light); g.addColorStop(0.45, mid); g.addColorStop(1, deep); return g;
+      };
+      // ground shadow
+      ctx.fillStyle = dark ? 'rgba(0,0,0,.45)' : 'rgba(30,25,20,.22)';
+      ctx.beginPath(); ctx.ellipse(118, -1, 118, 5, 0, 0, 6.28); ctx.fill();
+      // chassis rail and blade push-frame
+      ctx.fillStyle = '#2A2E35';
+      ctx.fillRect(36, by - 34, 192, 11);
+      ctx.fillRect(16, by - 26, 26, 6); ctx.fillRect(16, by - 14, 26, 5);
+      ctx.fillStyle = '#4A505A'; ctx.fillRect(36, by - 34, 192, 2);
+      // ---- dump bed ----
+      const bx0 = 118, bx1 = 228, bt = by - 88, bb = by - 34;
+      // the snow load, heaped above the rim
+      const fill = clamp(this.bed / this.cap, 0, 1);
+      if (fill > 0.01) {
+        const hh = 4 + 30 * fill;
+        const g = ctx.createLinearGradient(0, bt - hh, 0, bt + 4);
+        g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, dark ? '#C4CFDD' : '#DCE6F1');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx0 + 4, bt + 2);
+        for (let i = 0; i <= 12; i++) {
+          const x = bx0 + 4 + (bx1 - bx0 - 8) * i / 12, k = Math.sin(Math.PI * i / 12) ** 0.7;
+          ctx.lineTo(x, bt + 2 - hh * k * (0.88 + 0.12 * Math.sin(i * 2.1)));
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(120,145,175,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      ctx.fillStyle = orange(bt, bb);
+      ctx.beginPath(); ctx.moveTo(bx0, bt); ctx.lineTo(bx1, bt - 2); ctx.lineTo(bx1 - 4, bb); ctx.lineTo(bx0 + 2, bb); ctx.closePath(); ctx.fill();
+      // ribs
+      ctx.fillStyle = 'rgba(150,70,5,.28)';
+      for (let x = bx0 + 10; x < bx1 - 8; x += 18) ctx.fillRect(x, bt + 7, 9, bb - bt - 12);
+      ctx.fillStyle = 'rgba(255,220,170,.35)';
+      for (let x = bx0 + 10; x < bx1 - 8; x += 18) ctx.fillRect(x, bt + 7, 2, bb - bt - 12);
+      // rim and cab guard
+      ctx.fillStyle = '#E07A12'; ctx.fillRect(bx0 - 2, bt - 3, bx1 - bx0 + 4, 5);
+      ctx.fillStyle = orange(bt - 10, bt); ctx.beginPath(); ctx.moveTo(bx0 - 2, bt - 2); ctx.lineTo(bx0 - 12, bt - 10); ctx.lineTo(bx0 + 14, bt - 10); ctx.lineTo(bx0 + 18, bt - 2); ctx.closePath(); ctx.fill();
+      // exhaust stack
+      const st = ctx.createLinearGradient(108, 0, 114, 0);
+      st.addColorStop(0, '#9AA0A8'); st.addColorStop(0.5, '#E4E7EB'); st.addColorStop(1, '#7C828A');
+      ctx.fillStyle = st; ctx.fillRect(108, by - 100, 6, 64);
+      ctx.fillStyle = '#3A3F47'; ctx.fillRect(107, by - 102, 8, 3);
+      // ---- cab ----
+      const ct = by - 92, cb = by - 30;
+      ctx.fillStyle = orange(ct, cb);
+      ctx.beginPath();
+      ctx.moveTo(44, cb); ctx.lineTo(42, by - 58); ctx.lineTo(58, by - 60); ctx.lineTo(62, ct + 4);
+      ctx.quadraticCurveTo(63, ct, 68, ct); ctx.lineTo(102, ct); ctx.quadraticCurveTo(106, ct, 106, ct + 4); ctx.lineTo(106, cb); ctx.closePath(); ctx.fill();
+      // roof light bar shading and door seam
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(66, ct + 1, 38, 3);
+      ctx.strokeStyle = 'rgba(120,55,5,.45)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(66, by - 56); ctx.lineTo(66, cb - 2); ctx.moveTo(66, by - 56); ctx.lineTo(102, by - 56); ctx.stroke();
+      ctx.fillStyle = '#2A2E35'; ctx.fillRect(90, by - 50, 8, 2.2); // door handle
+      // windows
+      const wg = ctx.createLinearGradient(0, ct + 6, 0, by - 60);
+      wg.addColorStop(0, '#6F87A6'); wg.addColorStop(1, '#2D3A4E');
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.moveTo(66, ct + 7); ctx.lineTo(101, ct + 7); ctx.lineTo(101, by - 61); ctx.lineTo(66, by - 61); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(63, ct + 9); ctx.lineTo(62, by - 61); ctx.lineTo(58, by - 61); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(74, by - 63); ctx.lineTo(86, ct + 9); ctx.stroke();
+      ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(81, by - 63); ctx.lineTo(91, ct + 9); ctx.stroke();
+      // mirror
+      ctx.fillStyle = '#2A2E35'; ctx.fillRect(55, by - 76, 3, 14); ctx.fillRect(53, by - 78, 4, 9);
+      // hood front: grille, bumper, headlight with a soft beam
+      ctx.fillStyle = '#3A3F47'; ctx.fillRect(41, by - 52, 4, 16);
+      ctx.fillStyle = '#2A2E35'; ctx.fillRect(38, by - 34, 12, 6);
+      const lamp = ctx.createRadialGradient(42, by - 44, 0, 42, by - 44, 26);
+      lamp.addColorStop(0, 'rgba(255,240,180,.55)'); lamp.addColorStop(1, 'rgba(255,240,180,0)');
+      ctx.fillStyle = lamp; ctx.beginPath(); ctx.moveTo(43, by - 46); ctx.lineTo(10, by - 58); ctx.lineTo(10, by - 30); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FFF3C4'; ctx.fillRect(41, by - 47, 3.5, 6);
+      // beacon on the roof, flashing
+      const on = (Math.sin(this.t * 9) + 1) / 2;
+      ctx.fillStyle = '#3A3F47'; ctx.fillRect(78, ct - 3, 14, 3);
+      ctx.fillStyle = `rgb(255,${150 + 60 * on},${30 + 40 * on})`;
+      ctx.beginPath(); ctx.moveTo(80, ct - 3); ctx.lineTo(81, ct - 10); ctx.quadraticCurveTo(85, ct - 13, 89, ct - 10); ctx.lineTo(90, ct - 3); ctx.closePath(); ctx.fill();
+      const glow = ctx.createRadialGradient(85, ct - 7, 0, 85, ct - 7, 26);
+      glow.addColorStop(0, `rgba(255,190,60,${0.5 * on})`); glow.addColorStop(1, 'rgba(255,190,60,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(85, ct - 7, 26, 0, 6.28); ctx.fill();
+      // ---- wheels (turn with the distance driven) ----
+      const turn = -this.dist / (17 * s);
+      for (const wx of [80, 168, 196]) {
+        ctx.fillStyle = '#1B1D21'; ctx.beginPath(); ctx.arc(wx, by - 18, 21, Math.PI, 0); ctx.fill(); // arch
+        const wy = -17;
+        ctx.fillStyle = '#1F2226'; ctx.beginPath(); ctx.arc(wx, wy, 17, 0, 6.28); ctx.fill();
+        ctx.strokeStyle = '#33373D'; ctx.lineWidth = 3;
+        for (let i = 0; i < 12; i++) { const a = turn + i * Math.PI / 6; ctx.beginPath(); ctx.moveTo(wx + Math.cos(a) * 13.5, wy + Math.sin(a) * 13.5); ctx.lineTo(wx + Math.cos(a) * 16.5, wy + Math.sin(a) * 16.5); ctx.stroke(); }
+        const rim = ctx.createRadialGradient(wx - 3, wy - 3, 1, wx, wy, 10);
+        rim.addColorStop(0, '#C9CED5'); rim.addColorStop(1, '#6E747C');
+        ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(wx, wy, 9.5, 0, 6.28); ctx.fill();
+        ctx.fillStyle = '#3A3F47';
+        for (let i = 0; i < 6; i++) { const a = turn + i * Math.PI / 3; ctx.beginPath(); ctx.arc(wx + Math.cos(a) * 6, wy + Math.sin(a) * 6, 1.3, 0, 6.28); ctx.fill(); }
+        ctx.beginPath(); ctx.arc(wx, wy, 2.6, 0, 6.28); ctx.fill();
+        // snow caught in the tread
+        ctx.fillStyle = 'rgba(255,255,255,.6)';
+        for (let i = 0; i < 3; i++) { const a = turn * 1 + i * 2.1; ctx.beginPath(); ctx.arc(wx + Math.cos(a) * 15.5, wy + Math.sin(a) * 15.5, 1.4, 0, 6.28); ctx.fill(); }
+      }
+      // mud flap
+      ctx.fillStyle = '#1B1D21'; ctx.fillRect(220, by - 26, 4, 18);
+      // ---- blade, with the snow heaped against it ----
+      const k = clamp(this.blade / 1800, 0, 1), hh = 8 + 26 * k;
+      if (this.x + 30 * s > 0) {
+        const g = ctx.createLinearGradient(0, -hh, 0, 0);
+        g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, dark ? '#C4CFDD' : '#DCE6F1');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(10, 0);
+        const w = 14 + 22 * k;
+        ctx.quadraticCurveTo(6, -hh * 1.05, -w * 0.35, -hh * 0.8);
+        ctx.quadraticCurveTo(-w * 0.9, -hh * 0.5, -w, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(120,145,175,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      // the curved moldboard
+      ctx.fillStyle = orange(by - 52, -2, '#FFB04A', '#F28A1A', '#B85A0A');
+      ctx.beginPath(); ctx.moveTo(8, by - 50); ctx.lineTo(22, by - 50); ctx.lineTo(22, -3);
+      ctx.lineTo(4, -3); ctx.quadraticCurveTo(14, by - 24, 8, by - 50); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(9, by - 50, 13, 2.5);
+      ctx.fillStyle = '#2A2E35'; ctx.fillRect(3, -4, 19, 4);   // steel cutting edge
+      ctx.restore();
+    }
+  }
+
   /* ====================== Renderer ====================== */
   const Renderer = {
     // A pile of settled snow: smoothed, uneven top; soft shading; ends rounded off.
@@ -561,7 +740,7 @@
       clearTimeout(this.rt);
       this.ac.abort(); this.mo.disconnect();
       this.cv.remove(); this.msg.remove();
-      this.balls = []; this.snowmen = []; this.grab = null;
+      this.balls = []; this.snowmen = []; this.grab = null; this.plow = null;
       document.documentElement.classList.remove('lis-grabbing');
       if (!quiet) dispatchEvent(new CustomEvent('letitsnow', { detail: { on: false } }));
     },
@@ -585,7 +764,7 @@
     busy() {
       if (document.hidden) return false;
       const still = this.still.matches;
-      return !still || this.melt != null || this.grab || this.puffs.p.length
+      return !still || this.melt != null || this.plow || this.grab || this.puffs.p.length
         || this.balls.some(b => b.moving) || this.turning
         || this.snowmen.some(m => !still || m.held || !m.on);
     },
@@ -612,6 +791,7 @@
       if (!still) this.snow.step(dt, t, W, H, this.ptr);
       this.stepBalls(dt);
       this.hitSnowmen();
+      this.stepPlow(dt, t, still);
       this.turning = false;
       for (const m of this.snowmen) this.stepSnowman(m, dt, t, still);
       this.puffs.step(dt);
@@ -622,6 +802,7 @@
       for (const s of this.acc.live) if (s.inNav) Renderer.pile(ctx, s, dark);
       ctx.save(); ctx.beginPath(); ctx.rect(0, nav, W, H - nav); ctx.clip();
       for (const s of this.acc.live) if (!s.inNav) Renderer.pile(ctx, s, dark);
+      if (this.plow) this.plow.draw(ctx, this.acc.ground, dark);  // in front of the drift, behind the snowmen
       for (const m of this.snowmen) {
         if (!melt) { m.draw(ctx, t, dark, still); continue; }
         // slump: squashed down onto its base and fading out
@@ -720,6 +901,30 @@
       }
     },
     stackedOn(bot, top) { for (let b = bot; b && b.on; b = b.on.ball) if (b === top) return true; return false; },
+
+    // The snowplow: called when the drift is too deep; sweeps loose snowballs on the ground too.
+    stepPlow(dt, t, still) {
+      const G = this.acc.ground;
+      if (!this.plow) {
+        if (this.melt != null || !G.h || t < (this.plowNext || 0)) return;
+        let sum = 0; for (const v of G.h) sum += v;
+        if (sum / G.h.length < CONFIG.groundMax * CONFIG.plowAt) return;
+        this.plowNext = t + 20;
+        if (still) { G.take(this.W / 2, this.W, 0.5); return; } // reduced motion: just clear it
+        this.plow = new Snowplow(this.W, this.H);
+      }
+      const p = this.plow;
+      p.step(dt, G, this.puffs, (a, b) => this.snowmen.some(m => m.on && m.on.s === G && m.x + m.r[0] * 0.7 > a && m.x - m.r[0] * 0.7 < b));
+      for (const b of this.balls) {
+        if (b.held || !(b.on && b.on.s === G)) continue;
+        if (b.x + b.r > p.x - 4 && b.x - b.r < p.x + 24 * p.s) {   // scooped up by the blade
+          this.puffs.burst(b.x, b.y, 10, b.r * 6);
+          p.blade += b.area;
+          this.balls = this.balls.filter(o => o !== b && !(o.on && o.on.ball === b));
+        }
+      }
+      if (p.done) { this.plow = null; this.plowNext = t + 12; }
+    },
 
     // A loose ball that lands on or hits a snowman knocks it over: both crumble into snow.
     hitSnowmen() {

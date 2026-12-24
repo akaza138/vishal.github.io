@@ -45,6 +45,11 @@ Nothing snow-related loads until the visitor asks for it: the page itself only p
 - Drop one snowball onto another and they become a simple two-ball snowman of packed, grainy snow
   with coal eyes, a carrot nose and twig arms. Its face turns to look at the mouse. It blinks, sways
   slightly, sheds a little snow dust, and can be dragged somewhere else.
+- When the bottom drift gets too deep (on average `plowAt` × `groundMax`), a snowplow drives across
+  from the right: its blade scrapes the drift up and sprays snow, the dump bed fills, the wheels
+  turn, the body bounces on its springs, the beacon flashes and the exhaust puffs. It scoops up
+  loose snowballs in its way and drives behind snowmen, leaving them standing. Then the snow builds
+  up again. With reduced motion the drift is simply cleared.
 - Up to four snowmen can stand at once; building a fifth makes the oldest crumble.
 - Dropping or throwing a third snowball onto a snowman knocks it down: it crumbles into a heap of
   snow where it stood. Turning the snow off removes them all.
@@ -65,7 +70,7 @@ Nothing snow-related loads until the visitor asks for it: the page itself only p
 **Tuning** (top of `snow.js`, `CONFIG`): `surfaces` (empty, so only the bottom drift; a selector
 such as `'.card, .btn'` lets snow settle on those too), `density`
 (flakes per 1600×1000 px), `surfaceMax` / `groundMax` (bank heights), `gain` (how fast it builds up),
-`gravity`, `maxBalls`, `maxRadius`, `maxSnowmen` and the intro `message`.
+`gravity`, `maxBalls`, `maxRadius`, `maxSnowmen`, `plowAt` and the intro `message`.
 
 ## Change season dates or turn one off
 
