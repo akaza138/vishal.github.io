@@ -429,20 +429,21 @@
     },
     // Flakes in three opacity bands so each band is one path and one fill.
     flakes(ctx, flakes, dark) {
-      ctx.fillStyle = '#FFFFFF';
-      if (!dark) { ctx.strokeStyle = 'rgba(110,132,160,.5)'; ctx.lineWidth = 0.6; }
-      for (const [lo, hi, a] of [[0, 0.34, 0.55], [0.34, 0.67, 0.8], [0.67, 1.01, 0.95]]) {
+      // White on the dark theme; a soft blue on the light theme, where white would vanish.
+      // Light flakes are drawn a touch bigger and stronger so they read on a pale page.
+      ctx.fillStyle = dark ? '#FFFFFF' : '#94B6E0';
+      const k = dark ? 1 : 1.15, plus = dark ? 0 : 0.35;
+      for (const [lo, hi, a] of dark ? [[0, 0.34, 0.55], [0.34, 0.67, 0.8], [0.67, 1.01, 0.95]] : [[0, 0.34, 0.7], [0.34, 0.67, 0.88], [0.67, 1.01, 1]]) {
         ctx.globalAlpha = a; ctx.beginPath();
-        for (const f of flakes) if (f.z >= lo && f.z < hi) { ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.28); }
-        ctx.fill(); if (!dark) ctx.stroke();
+        for (const f of flakes) if (f.z >= lo && f.z < hi) { const r = f.r * k + plus; ctx.moveTo(f.x + r, f.y); ctx.arc(f.x, f.y, r, 0, 6.28); }
+        ctx.fill();
       }
       ctx.globalAlpha = 1;
     },
     dust(ctx, puffs, dark) {
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = dark ? '#FFFFFF' : '#94B6E0';
       for (const q of puffs) {
         ctx.globalAlpha = q.life * 0.9; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.28); ctx.fill();
-        if (!dark) { ctx.strokeStyle = 'rgba(110,132,160,.4)'; ctx.lineWidth = 0.5; ctx.stroke(); }
       }
       ctx.globalAlpha = 1;
     }
