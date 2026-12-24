@@ -151,9 +151,11 @@
     spawn(f, W, H, anywhere) {
       const z = Math.random() ** 1.7;   // mostly small, distant flakes
       f.z = z;
-      f.r = 0.7 + z * 2.4;
-      f.fall = 28 + z * 75;             // terminal fall speed, px/s
-      f.a = 0.45 + z * 0.5;
+      f.r = (0.8 + z * 2.6) * rnd(0.8, 1.2);
+      f.fall = (28 + z * 75) * rnd(0.85, 1.15); // terminal fall speed, px/s
+      f.a = (0.5 + z * 0.45) * rnd(0.8, 1);
+      f.shape = Math.floor(Math.random() * 6);   // one of a few soft, irregular flake shapes
+      f.rot = Math.random() * 6.28; f.spin = rnd(-1.6, 1.6);  // flakes tumble as they fall
       f.sway = rnd(0.5, 1.4); f.amp = 6 + z * 16; f.ph = Math.random() * 6.28;
       f.x = rnd(-20, W + 20); f.y = anywhere ? rnd(-10, H) : rnd(-40, -6);
       f.vx = 0; f.vy = f.fall;
@@ -166,7 +168,8 @@
       const live = this.acc.live, kx = Math.min(1, dt * 1.6), ky = Math.min(1, dt * 2.5);
       for (const f of this.flakes) {
         let tx = this.wind * (0.35 + 0.65 * f.z) + Math.cos(t * f.sway + f.ph) * f.amp * f.sway;
-        let ty = f.fall;
+        let ty = f.fall * (1 + 0.22 * Math.sin(t * 1.7 * f.sway + f.ph * 2)); // flutter: speeds up and slows
+        f.rot += f.spin * dt;
         if (ptr.on) {
           const dx = f.x - ptr.x, dy = f.y - ptr.y, d2 = dx * dx + dy * dy;
           if (d2 < 8100) { const k = 1 - Math.sqrt(d2) / 90; tx += ptr.vx * k * 0.8; ty += ptr.vy * k * 0.5; }
@@ -427,21 +430,45 @@
         ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.9, Math.max(0.7, r * 0.04), 0, 6.28); ctx.fill();
       }
     },
-    // Flakes in three opacity bands so each band is one path and one fill.
-    flakes(ctx, flakes, dark) {
-      // White on the dark theme; a soft blue on the light theme, where white would vanish.
-      // Light flakes are drawn a touch bigger and stronger so they read on a pale page.
-      ctx.fillStyle = dark ? '#FFFFFF' : '#94B6E0';
-      const k = dark ? 1 : 1.15, plus = dark ? 0 : 0.35;
-      for (const [lo, hi, a] of dark ? [[0, 0.34, 0.55], [0.34, 0.67, 0.8], [0.67, 1.01, 0.95]] : [[0, 0.34, 0.7], [0.34, 0.67, 0.88], [0.67, 1.01, 1]]) {
-        ctx.globalAlpha = a; ctx.beginPath();
-        for (const f of flakes) if (f.z >= lo && f.z < hi) { const r = f.r * k + plus; ctx.moveTo(f.x + r, f.y); ctx.arc(f.x, f.y, r, 0, 6.28); }
-        ctx.fill();
+    // Each flake is one of a few soft, slightly lumpy shapes (clusters of ice crystals), painted
+    // once per theme and drawn turned and scaled. Pale blue on the light theme, white on dark.
+    flakeSprites(dark) {
+      const key = dark ? 'd' : 'l';
+      if (this.sprites && this.sprites[key]) return this.sprites[key];
+      const [r, g, b] = dark ? [255, 255, 255] : [165, 193, 230];
+      const list = [];
+      for (let k = 0; k < 6; k++) {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 48;
+        const c = cv.getContext('2d'), lobes = k < 2 ? 1 : 2 + (k % 3);
+        const blob = (x, y, rad, a) => {
+          const G = c.createRadialGradient(x, y, 0, x, y, rad);
+          G.addColorStop(0, `rgba(${r},${g},${b},${a})`); G.addColorStop(0.45, `rgba(${r},${g},${b},${a * 0.85})`);
+          G.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          c.fillStyle = G; c.beginPath(); c.arc(x, y, rad, 0, 6.283); c.fill();
+        };
+        blob(24, 24, 14, 1);
+        for (let i = 0; i < lobes; i++) {
+          const ang = i / lobes * 6.283 + Math.random(), d = rnd(5, 8);
+          blob(24 + Math.cos(ang) * d, 24 + Math.sin(ang) * d * rnd(0.6, 1), rnd(7, 10), rnd(0.6, 0.9));
+        }
+        list.push(cv);
       }
+      (this.sprites || (this.sprites = {}))[key] = list;
+      return list;
+    },
+    flakes(ctx, flakes, dark) {
+      const sp = this.flakeSprites(dark), m = ctx.getTransform(), k = m.a;
+      for (const f of flakes) {
+        const size = f.r * 4.6, c = Math.cos(f.rot) * size * k, s = Math.sin(f.rot) * size * k;
+        ctx.globalAlpha = Math.min(1, f.a * (dark ? 1.15 : 1.2));
+        ctx.setTransform(c, s, -s, c, m.e + k * f.x, m.f + k * f.y);
+        ctx.drawImage(sp[f.shape], -0.5, -0.5, 1, 1);
+      }
+      ctx.setTransform(m);
       ctx.globalAlpha = 1;
     },
     dust(ctx, puffs, dark) {
-      ctx.fillStyle = dark ? '#FFFFFF' : '#94B6E0';
+      ctx.fillStyle = dark ? '#FFFFFF' : '#B4CBEA';
       for (const q of puffs) {
         ctx.globalAlpha = q.life * 0.9; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.28); ctx.fill();
       }
