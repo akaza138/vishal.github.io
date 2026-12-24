@@ -31,7 +31,7 @@
     // (e.g. '.card, .btn' would let it settle on cards and buttons too.)
     surfaces: '',
     col: 4,                 // heightmap column width, px
-    density: 95,            // flakes per 1600×1000 px of screen
+    density: 120,           // flakes per 1600×1000 px of screen
     surfaceMax: 9,          // tallest pile on an element, px (kept low so it never covers content)
     groundMax: 24,          // tallest drift along the bottom of the screen, px
     gain: 2.4,              // how much one flake adds where it lands
@@ -154,7 +154,7 @@
       f.r = (0.8 + z * 2.6) * rnd(0.8, 1.2);
       f.fall = (28 + z * 75) * rnd(0.85, 1.15); // terminal fall speed, px/s
       f.a = (0.5 + z * 0.45) * rnd(0.8, 1);
-      f.shape = Math.floor(Math.random() * 6);   // one of a few soft, irregular flake shapes
+      f.shape = Math.floor(Math.random() * 8);   // one of a few irregular ice-chip shapes
       f.rot = Math.random() * 6.28; f.spin = rnd(-1.6, 1.6);  // flakes tumble as they fall
       f.sway = rnd(0.5, 1.4); f.amp = 6 + z * 16; f.ph = Math.random() * 6.28;
       f.x = rnd(-20, W + 20); f.y = anywhere ? rnd(-10, H) : rnd(-40, -6);
@@ -430,37 +430,35 @@
         ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.9, Math.max(0.7, r * 0.04), 0, 6.28); ctx.fill();
       }
     },
-    // Each flake is one of a few soft, slightly lumpy shapes (clusters of ice crystals), painted
-    // once per theme and drawn turned and scaled. Pale blue on the light theme, white on dark.
+    // Each flake is one of a few small, irregular ice chips (crisp, matte, slightly elongated),
+    // painted once per theme and drawn turned and scaled. Light blue on the light theme (sampled
+    // from the Claude app's snow), white on dark. Flakes fade in over the top of the screen.
     flakeSprites(dark) {
       const key = dark ? 'd' : 'l';
       if (this.sprites && this.sprites[key]) return this.sprites[key];
-      const [r, g, b] = dark ? [255, 255, 255] : [165, 193, 230];
       const list = [];
-      for (let k = 0; k < 6; k++) {
-        const cv = document.createElement('canvas'); cv.width = cv.height = 48;
-        const c = cv.getContext('2d'), lobes = k < 2 ? 1 : 2 + (k % 3);
-        const blob = (x, y, rad, a) => {
-          const G = c.createRadialGradient(x, y, 0, x, y, rad);
-          G.addColorStop(0, `rgba(${r},${g},${b},${a})`); G.addColorStop(0.45, `rgba(${r},${g},${b},${a * 0.85})`);
-          G.addColorStop(1, `rgba(${r},${g},${b},0)`);
-          c.fillStyle = G; c.beginPath(); c.arc(x, y, rad, 0, 6.283); c.fill();
-        };
-        blob(24, 24, 14, 1);
-        for (let i = 0; i < lobes; i++) {
-          const ang = i / lobes * 6.283 + Math.random(), d = rnd(5, 8);
-          blob(24 + Math.cos(ang) * d, 24 + Math.sin(ang) * d * rnd(0.6, 1), rnd(7, 10), rnd(0.6, 0.9));
+      for (let k = 0; k < 8; k++) {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+        const c = cv.getContext('2d'), n = 5 + (k % 3), stretch = rnd(1.05, 1.45);
+        c.fillStyle = dark ? '#FFFFFF' : '#A8C4E4';
+        c.beginPath();
+        for (let i = 0; i < n; i++) {
+          const t = i / n * 6.283 + rnd(-0.3, 0.3), rr = 13 * rnd(0.65, 1);
+          const x = 16 + Math.cos(t) * rr, y = 16 + Math.sin(t) * rr / stretch;
+          i ? c.lineTo(x, y) : c.moveTo(x, y);
         }
+        c.closePath(); c.fill();
         list.push(cv);
       }
       (this.sprites || (this.sprites = {}))[key] = list;
       return list;
     },
-    flakes(ctx, flakes, dark) {
+    flakes(ctx, flakes, dark, fade = 1) {
       const sp = this.flakeSprites(dark), m = ctx.getTransform(), k = m.a;
       for (const f of flakes) {
-        const size = f.r * 4.6, c = Math.cos(f.rot) * size * k, s = Math.sin(f.rot) * size * k;
-        ctx.globalAlpha = Math.min(1, f.a * (dark ? 1.15 : 1.2));
+        if (f.y < -4) continue;
+        const size = 3.6 + f.r * 1.9, c = Math.cos(f.rot) * size * k, s = Math.sin(f.rot) * size * k;
+        ctx.globalAlpha = (dark ? Math.min(1, f.a * 1.1) : 0.72 + 0.28 * f.z) * clamp(f.y / 140, 0, 1) * fade;
         ctx.setTransform(c, s, -s, c, m.e + k * f.x, m.f + k * f.y);
         ctx.drawImage(sp[f.shape], -0.5, -0.5, 1, 1);
       }
@@ -468,7 +466,7 @@
       ctx.globalAlpha = 1;
     },
     dust(ctx, puffs, dark) {
-      ctx.fillStyle = dark ? '#FFFFFF' : '#B4CBEA';
+      ctx.fillStyle = dark ? '#FFFFFF' : '#A8C4E4';
       for (const q of puffs) {
         ctx.globalAlpha = q.life * 0.9; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.28); ctx.fill();
       }
@@ -499,8 +497,11 @@
     on: false, balls: [], snowmen: [],
 
     start() {
-      if (this.on) return;
-      this.on = true;
+      if (this.on) { // turned back on while melting: stop the melt and carry on
+        if (this.melt != null) { this.melt = null; dispatchEvent(new CustomEvent('letitsnow', { detail: { on: true } })); this.kick(); }
+        return;
+      }
+      this.on = true; this.melt = null;
       this.still = matchMedia('(prefers-reduced-motion: reduce)');
       this.ac = new AbortController();
       const sig = { signal: this.ac.signal };
@@ -542,19 +543,30 @@
     },
 
     // Remove everything the snow added; seasons.js hears 'letitsnow' and updates the nav button.
+    // Turning off melts everything away (about two seconds), then removes it all. With reduced
+    // motion it goes at once.
     stop() {
-      if (!this.on) return;
-      this.on = false;
+      if (!this.on || this.melt != null) return;
+      if (this.still.matches || document.hidden) { this.teardown(); return; }
+      this.melt = 0;
+      if (this.grab) { if (this.grab.ball) this.grab.ball.held = false; if (this.grab.man) this.grab.man.held = false; this.grab = null; }
+      document.documentElement.classList.remove('lis-grabbing');
+      dispatchEvent(new CustomEvent('letitsnow', { detail: { on: false } }));
+      this.kick();
+    },
+    teardown() {
+      const quiet = this.melt != null; // the 'off' event already went out when the melt began
+      this.on = false; this.melt = null;
       cancelAnimationFrame(this.raf); this.raf = 0;
       clearTimeout(this.rt);
       this.ac.abort(); this.mo.disconnect();
       this.cv.remove(); this.msg.remove();
       this.balls = []; this.snowmen = []; this.grab = null;
       document.documentElement.classList.remove('lis-grabbing');
-      dispatchEvent(new CustomEvent('letitsnow', { detail: { on: false } }));
+      if (!quiet) dispatchEvent(new CustomEvent('letitsnow', { detail: { on: false } }));
     },
 
-    isOn() { return this.on; },
+    isOn() { return this.on && this.melt == null; },
 
     resize() {
       const dpr = Math.min(2, devicePixelRatio || 1);
@@ -573,7 +585,7 @@
     busy() {
       if (document.hidden) return false;
       const still = this.still.matches;
-      return !still || this.grab || this.puffs.p.length
+      return !still || this.melt != null || this.grab || this.puffs.p.length
         || this.balls.some(b => b.moving) || this.turning
         || this.snowmen.some(m => !still || m.held || !m.on);
     },
@@ -589,6 +601,14 @@
       let nav = 0;
       for (const n of document.querySelectorAll('nav')) { const b = n.getBoundingClientRect(); if (b.width && b.top <= 1 && b.bottom > nav) nav = b.bottom; }
       this.acc.measure(W, H, nav);
+      // Melting: settled snow sinks away, snowballs shrink, everything fades; then it's all removed.
+      let melt = 0;
+      if (this.melt != null) {
+        melt = this.melt = Math.min(1, this.melt + dt / 2);
+        if (melt >= 1) { this.teardown(); return; }
+        for (const s of this.acc.live) { const h = s.h; for (let i = 0; i < h.length; i++) h[i] = Math.max(0, h[i] - dt * (5 + h[i] * 1.4)); }
+        for (const b of this.balls) b.area *= Math.pow(0.3, dt);
+      }
       if (!still) this.snow.step(dt, t, W, H, this.ptr);
       this.stepBalls(dt);
       this.hitSnowmen();
@@ -602,14 +622,23 @@
       for (const s of this.acc.live) if (s.inNav) Renderer.pile(ctx, s, dark);
       ctx.save(); ctx.beginPath(); ctx.rect(0, nav, W, H - nav); ctx.clip();
       for (const s of this.acc.live) if (!s.inNav) Renderer.pile(ctx, s, dark);
-      for (const m of this.snowmen) m.draw(ctx, t, dark, still);
+      for (const m of this.snowmen) {
+        if (!melt) { m.draw(ctx, t, dark, still); continue; }
+        // slump: squashed down onto its base and fading out
+        const base = m.y + m.r[0];
+        ctx.save(); ctx.globalAlpha = 1 - melt;
+        ctx.translate(m.x, base); ctx.scale(1 + 0.25 * melt, 1 - 0.6 * melt); ctx.translate(-m.x, -base);
+        m.draw(ctx, t, dark, still);
+        ctx.restore();
+      }
+      if (melt) ctx.globalAlpha = 1 - melt;
       for (const b of this.balls) {
         if (b.held) continue;
         if (b.on) { ctx.fillStyle = dark ? 'rgba(0,0,0,.3)' : 'rgba(42,27,18,.12)'; ctx.beginPath(); ctx.ellipse(b.x + 2, b.y + b.r - 1, b.r * 0.85, 2.4, 0, 0, 6.28); ctx.fill(); }
         Renderer.ball(ctx, b.x, b.y, b.r, b.rot, dark);
       }
       ctx.restore();
-      Renderer.flakes(ctx, this.snow.flakes, dark);
+      Renderer.flakes(ctx, this.snow.flakes, dark, 1 - melt);
       Renderer.dust(ctx, this.puffs.p, dark);
       const g = this.grab;
       if (g && g.ball) Renderer.ball(ctx, g.ball.x, g.ball.y, g.ball.r, g.ball.rot, dark);
@@ -798,6 +827,7 @@
     },
 
     down(e) {
+      if (this.melt != null) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       const x = e.clientX, y = e.clientY, touch = e.pointerType !== 'mouse';
       this.move(e);
@@ -884,5 +914,5 @@
   css.href = (document.currentScript && document.currentScript.dataset.css) || 'snow.css';
   document.head.append(css);
 
-  window.LetItSnow = { start: () => App.start(), stop: () => App.stop(), isOn: () => App.on };
+  window.LetItSnow = { start: () => App.start(), stop: () => App.stop(), isOn: () => App.isOn() };
 })();

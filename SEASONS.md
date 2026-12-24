@@ -33,7 +33,8 @@ Nothing snow-related loads until the visitor asks for it: the page itself only p
 
 **What visitors can do**
 
-- Snow falls with gravity, gusty wind and a gentle sway; near flakes are bigger and quicker. Moving
+- Flakes are small irregular ice chips (light blue on the light theme, white on dark) that tumble
+  and flutter as they fall, with gravity, gusty wind and a gentle sway; near flakes are bigger and quicker. Moving
   the mouse stirs the flakes around it.
 - Snow settles only along the bottom of the screen, building up into a soft, uneven drift. It
   doesn't settle on buttons, cards or anything else on the page.
@@ -56,8 +57,10 @@ Nothing snow-related loads until the visitor asks for it: the page itself only p
 - With reduced motion on, snow doesn't fall: the banks are drawn still and a little deeper, and
   snowballs and the snowman only move when the visitor moves them. Switching the setting while the
   page is open is picked up.
-- The loop runs only while something moves and stops when the tab is hidden. Turning the snow off
-  removes the canvas, the message and every listener.
+- Turning the snow off melts it away over about two seconds (the drift sinks, snowballs shrink,
+  snowmen slump and fade, flakes fade out), then removes the canvas, the message and every
+  listener. Turning it back on during the melt stops the melt. With reduced motion it goes at once.
+- The loop runs only while something moves and stops when the tab is hidden.
 
 **Tuning** (top of `snow.js`, `CONFIG`): `surfaces` (empty, so only the bottom drift; a selector
 such as `'.card, .btn'` lets snow settle on those too), `density`

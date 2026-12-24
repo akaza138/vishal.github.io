@@ -15,7 +15,7 @@ window.SEASONS_CONFIG = {
   storageKey: 'seasonal-effects', // localStorage key for the ambient seasons' on/off toggle
   // "Let it snow" Easter egg (snow.js), loaded only when turned on. Its look and physics are tuned
   // in CONFIG at the top of snow.js. Bump the ?v= values when those files change.
-  snow: { src: 'snow.js?v=f73b8d2d', css: 'snow.css?v=0e60675d', sessionKey: 'let-it-snow' },
+  snow: { src: 'snow.js?v=fbc87124', css: 'snow.css?v=0e60675d', sessionKey: 'let-it-snow' },
   seasons: [
     {
       id: 'pongal', enabled: true,
