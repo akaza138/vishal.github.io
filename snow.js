@@ -3,7 +3,7 @@
  *
  * Snow falls with wind and gravity and settles into a drift along the bottom of the screen
  * (CONFIG.surfaces can add elements too). Drag through the drift to scoop up a snowball, throw it
- * or roll it to make it bigger, then stack three to make a snowman you can drag around.
+ * or roll it to make it bigger, then drop one onto another to make a snowman you can drag around.
  *
  * Loaded on demand by seasons.js (nav snowflake button or Ctrl+Shift+S) and exposes
  * window.LetItSnow = { start, stop, isOn }. No dependencies; everything is drawn on one fixed
@@ -37,8 +37,7 @@
     gravity: 1500,          // px/s², snowballs and the snowman
     maxBalls: 10,
     maxRadius: 46,
-    message: 'Let it snow! ❄ Collect some snow and build your own snowman.',
-    accessories: ['eyes', 'nose', 'buttons', 'arms', 'scarf', 'hat']   // the snowman wears all of these
+    message: 'Let it snow! ❄ Collect some snow and build your own snowman.'
   };
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -217,25 +216,22 @@
   }
 
   /* ====================== Snowman ====================== */
+  // A simple two-ball snowman: coal eyes, a carrot nose and twig arms.
   class Snowman {
     constructor(radii, x, y) {
-      this.r = radii;                 // [base, middle, head]
-      this.x = x; this.y = y;         // base ball centre
+      this.r = radii;                 // [body, head]
+      this.x = x; this.y = y;         // body centre
       this.vy = 0; this.on = null; this.held = false;
-      this.wear = Object.fromEntries(CONFIG.accessories.map(k => [k, true]));
       this.phase = Math.random() * 6.28;
       this.blinkAt = 0; this.nextBlink = performance.now() / 1000 + rnd(2, 4);
       this.dustIn = rnd(0.6, 1.4);
     }
-    // Ball centres, bottom to top; each ball sinks a little into the one below.
+    // Ball centres, bottom to top; the head sinks a little into the body.
     centres() {
-      const [a, b, c] = this.r, y1 = this.y - a - b * 0.78, y2 = y1 - b - c * 0.8;
-      return [[this.x, this.y, a], [this.x, y1, b], [this.x, y2, c]];
+      const [a, c] = this.r;
+      return [[this.x, this.y, a], [this.x, this.y - a - c * 0.72, c]];
     }
-    hit(px, py) {
-      return this.centres().some(([x, y, r]) => (px - x) ** 2 + (py - y) ** 2 < (r + 4) ** 2)
-        || (this.wear.hat && Math.abs(px - this.x) < this.r[2] && py < this.centres()[2][1] && py > this.centres()[2][1] - this.r[2] * 2.1);
-    }
+    hit(px, py) { return this.centres().some(([x, y, r]) => (px - x) ** 2 + (py - y) ** 2 < (r + 4) ** 2); }
     // Physics: rest on a surface (moving with it as the page scrolls), fall when dropped.
     step(dt, acc, gravity) {
       if (this.held) return;
@@ -251,64 +247,35 @@
       if (s && this.y + this.r[0] >= s.top(this.x)) { this.on = { s, rx: this.x - s.r.left }; this.vy = 0; return 'landed'; }
     }
     draw(ctx, t, dark, still) {
-      const [[x0, y0, a], [x1, y1, b], [x2, y2, c]] = this.centres();
+      const [[x0, y0, a], [x2, y2, c]] = this.centres();
       const sway = still ? 0 : Math.sin(t * 0.9 + this.phase) * 0.025;  // a gentle lean
       // contact shadow
       ctx.fillStyle = dark ? 'rgba(0,0,0,.35)' : 'rgba(42,27,18,.13)';
       ctx.beginPath(); ctx.ellipse(x0 + 3, y0 + a - 1, a * 0.95, 3.2, 0, 0, 6.28); ctx.fill();
-      Renderer.ball(ctx, x0, y0, a, 0.4, dark);
       ctx.save();
-      ctx.translate(x0, y0 - a * 0.5); ctx.rotate(sway); ctx.translate(-x0, -(y0 - a * 0.5));
-      const w = this.wear, stick = dark ? '#7A5236' : '#5B3A24', coal = '#221A15';
-      if (w.arms) { // twig arms with a little fork, waving very slightly
-        const wave = still ? 0 : Math.sin(t * 1.4 + this.phase) * 0.12;
-        ctx.strokeStyle = stick; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.6, b * 0.08);
-        for (const side of [-1, 1]) {
-          const ang = side < 0 ? Math.PI + 0.45 - wave : -0.45 + wave, sx = x1 + side * b * 0.82, sy = y1 - b * 0.1;
-          const len = b * 1.35, ex = sx + Math.cos(ang) * len, ey = sy + Math.sin(ang) * len;
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
-          const fx = sx + Math.cos(ang) * len * 0.62, fy = sy + Math.sin(ang) * len * 0.62;
-          ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(ang - side * 0.7) * len * 0.3, fy + Math.sin(ang - side * 0.7) * len * 0.3);
-          ctx.stroke();
-        }
+      ctx.translate(x0, y0 + a); ctx.rotate(sway); ctx.translate(-x0, -(y0 + a));
+      // twig arms, angled up from the sides of the body, with a small fork at the end
+      const wave = still ? 0 : Math.sin(t * 1.4 + this.phase) * 0.1;
+      ctx.strokeStyle = dark ? '#6B4A35' : '#2A1B12'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, a * 0.07);
+      for (const side of [-1, 1]) {
+        const ang = side < 0 ? Math.PI + 0.55 - wave : -0.55 + wave;
+        const sx = x0 + side * a * 0.78, sy = y0 - a * 0.25, len = a * 0.75;
+        const ex = sx + Math.cos(ang) * len, ey = sy + Math.sin(ang) * len;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
+        const fx = sx + Math.cos(ang) * len * 0.65, fy = sy + Math.sin(ang) * len * 0.65;
+        ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(ang - side * 0.8) * len * 0.3, fy + Math.sin(ang - side * 0.8) * len * 0.3);
+        ctx.stroke();
       }
-      Renderer.ball(ctx, x1, y1, b, 0.4, dark);
-      if (w.buttons) {
-        ctx.fillStyle = coal;
-        for (const k of [-0.35, 0.05, 0.45]) { ctx.beginPath(); ctx.arc(x1, y1 + k * b, Math.max(1.3, b * 0.075), 0, 6.28); ctx.fill(); }
-      }
+      Renderer.ball(ctx, x0, y0, a, 0.4, dark);
       Renderer.ball(ctx, x2, y2, c, 0.4, dark);
-      if (w.scarf) { // a wrap at the neck and a tail that swings
-        const ny = y2 + c * 0.78, sw = still ? 0 : Math.sin(t * 1.7 + this.phase) * 0.15;
-        ctx.fillStyle = '#C2410C';
-        ctx.beginPath(); ctx.ellipse(x2, ny, c * 1.02, c * 0.24, 0, 0, 6.28); ctx.fill();
-        ctx.save(); ctx.translate(x2 + c * 0.45, ny); ctx.rotate(sw);
-        ctx.fillRect(-c * 0.16, 0, c * 0.34, c * 1.05);
-        ctx.fillStyle = '#F97316'; ctx.fillRect(-c * 0.16, c * 0.5, c * 0.34, c * 0.14); ctx.fillRect(-c * 0.16, c * 0.8, c * 0.34, c * 0.14);
-        ctx.restore();
-        ctx.fillStyle = '#F97316'; ctx.beginPath(); ctx.ellipse(x2, ny, c * 1.02, c * 0.07, 0, 0, 6.28); ctx.fill();
-      }
-      if (w.eyes) { // coal eyes that blink now and then
-        const now = t;
-        if (!still && now > this.nextBlink) { this.blinkAt = now; this.nextBlink = now + rnd(2.5, 6); }
-        const k = still ? 1 : clamp(Math.abs(now - this.blinkAt - 0.08) / 0.08, 0.08, 1);
-        ctx.fillStyle = coal;
-        for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x2 + side * c * 0.32, y2 - c * 0.18, c * 0.09, c * 0.1 * k, 0, 0, 6.28); ctx.fill(); }
-      }
-      if (w.nose) { // carrot
-        ctx.fillStyle = '#F97316';
-        ctx.beginPath(); ctx.moveTo(x2, y2 - c * 0.08); ctx.lineTo(x2 + c * 0.85, y2 + c * 0.06); ctx.lineTo(x2, y2 + c * 0.14); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#C2410C'; ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(x2 + c * 0.25, y2 - c * 0.04); ctx.lineTo(x2 + c * 0.3, y2 + c * 0.08); ctx.moveTo(x2 + c * 0.5, y2); ctx.lineTo(x2 + c * 0.54, y2 + c * 0.08); ctx.stroke();
-      }
-      if (w.hat) { // top hat with an orange band
-        const hy = y2 - c * 0.72;
-        ctx.fillStyle = dark ? '#0E0B09' : '#2A1B12';
-        ctx.beginPath(); ctx.ellipse(x2, hy, c * 0.95, c * 0.16, -0.08, 0, 6.28); ctx.fill();
-        ctx.fillRect(x2 - c * 0.58, hy - c * 1.0, c * 1.16, c * 1.0);
-        ctx.fillStyle = '#C2410C'; ctx.fillRect(x2 - c * 0.58, hy - c * 0.32, c * 1.16, c * 0.2);
-        if (dark) { ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; ctx.strokeRect(x2 - c * 0.58, hy - c * 1.0, c * 1.16, c * 1.0); }
-      }
+      // coal eyes that blink now and then
+      if (!still && t > this.nextBlink) { this.blinkAt = t; this.nextBlink = t + rnd(2.5, 6); }
+      const k = still ? 1 : clamp(Math.abs(t - this.blinkAt - 0.08) / 0.08, 0.08, 1);
+      ctx.fillStyle = '#1C1410';
+      for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x2 + side * c * 0.3, y2 - c * 0.12, c * 0.1, c * 0.11 * k, 0, 0, 6.28); ctx.fill(); }
+      // carrot nose pointing right
+      ctx.fillStyle = '#F26B1D';
+      ctx.beginPath(); ctx.moveTo(x2 + c * 0.05, y2 + c * 0.06); ctx.lineTo(x2 + c * 0.85, y2 + c * 0.2); ctx.lineTo(x2 + c * 0.05, y2 + c * 0.3); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
   }
@@ -590,24 +557,24 @@
     },
     stackedOn(bot, top) { for (let b = bot; b && b.on; b = b.on.ball) if (b === top) return true; return false; },
 
-    // Three balls stacked, biggest at the bottom, on snow: that's a snowman.
+    // One ball stacked on another that sits on snow: that's a snowman.
     checkSnowman(top) {
-      const mid = top.on && top.on.ball, base = mid && mid.on && mid.on.ball;
+      const base = top.on && top.on.ball;
       if (!base || !base.on || !base.on.s) return;
-      this.makeSnowman([base, mid, top]);
+      this.makeSnowman([base, top]);
     },
 
-    makeSnowman(three) {
-      three.sort((p, q) => q.r - p.r);
-      const [b0] = three;
-      // Make sure the three sizes clearly step down.
-      const r0 = Math.max(12, three[0].r), r1 = Math.max(9, Math.min(three[1].r, r0 * 0.8)), r2 = Math.max(7, Math.min(three[2].r, r1 * 0.78));
+    makeSnowman(two) {
+      two.sort((p, q) => q.r - p.r);
+      const [b0] = two;
+      // The head is a little smaller than the body.
+      const r0 = Math.max(14, two[0].r), r1 = Math.max(10, Math.min(two[1].r, r0 * 0.8));
       const surf = b0.on && b0.on.s ? b0.on.s : this.acc.under(b0.x, b0.y) || this.acc.ground;
       if (this.snowman) this.poof(this.snowman);
-      const m = new Snowman([r0, r1, r2], clamp(b0.x, r0, this.W - r0), b0.y);
+      const m = new Snowman([r0, r1], clamp(b0.x, r0, this.W - r0), b0.y);
       m.on = { s: surf, rx: m.x - surf.r.left };
       this.snowman = m;
-      this.balls = this.balls.filter(b => !three.includes(b) && !(b.on && three.includes(b.on.ball)));
+      this.balls = this.balls.filter(b => !two.includes(b) && !(b.on && two.includes(b.on.ball)));
       this.puffs.burst(m.x, m.y - r0, 16, 160);
       this.msg.say('You built a snowman! ⛄ Drag it to move it.');
     },
@@ -619,7 +586,7 @@
       if (!still && !m.held && (m.dustIn -= dt) < 0) {
         m.dustIn = rnd(0.7, 1.8);
         const [, [x1, y1, b]] = m.centres();
-        this.puffs.burst(x1 + rnd(-b, b) * 0.7, y1 - b * 0.6, 2, 30);
+        this.puffs.burst(x1 + rnd(-b, b) * 0.6, y1 - b * 0.7, 2, 30);
       }
     },
 
