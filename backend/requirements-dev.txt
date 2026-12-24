@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest==9.2.0
+pypdfium2==5.16.0  # reads the resume PDFs (python -m app.extract)
