@@ -14,6 +14,13 @@ Vishal's work falls into three kinds.
 - Personal projects: Emmi (handwriting recognition, December 2026) and SYNC AI (speech-to-sign-gloss prototype, May to June 2026).
 - Academic project: Orchestrator, his final-year project, in progress since December 2026.
 
+## All three of Vishal's projects, with status and links (Emmi, SYNC AI, Orchestrator)
+section: projects
+- Emmi, handwriting recognition. Personal, December 2026. Status: live and deployed, with a formula-to-LaTeX model still in progress. Demo: https://emmi-77s1.onrender.com Code: https://github.com/akaza138/emmi
+- SYNC AI, speech to sign gloss. Personal, May to June 2026. Status: prototype with placeholder animations. Code: https://github.com/akaza138/SYNC
+- Orchestrator, an offline AI agent workbench. Academic final-year project, since December 2026. Status: in progress. No public link yet.
+ELLIE is not one of these projects: it is professional freelance work, with no public link listed.
+
 ## AI engineer or backend engineer
 section: profile
 Vishal presents himself as both, with a separate resume for each. The AI/ML resume covers neural networks, LLM features and the backends that serve them. The Software Engineering resume covers backend and full-stack applications. He is open to roles in either area.

@@ -51,6 +51,9 @@ UNDERWAY = re.compile(r"\b(plan(s|ned|ning)?|design\w*|specif\w+|being|in progre
 MD_LINK = re.compile(r"\[([^\]]+)\]\((?!https?://|mailto:)[^)]*\)")
 ITEM = re.compile(r"^\s*([-*•]|\d+[.)])\s")
 WORD = re.compile(r"[a-z][\w'-]*")
+# SYNC AI is a prototype; no source calls it finished.
+SYNC_DONE = re.compile(r"\b(completed?|finished|production[- ]ready)\b", re.I)
+NAME_ONLY = re.compile(r"^[\W\d]*Orchestrator\W*(\([^)]*\))?\W*$", re.I)  # "- **Orchestrator**:" in a list of projects
 PROJECT = re.compile(r"\b(Orchestrator|Emmi|SYNC|ELLIE)\b", re.I)
 # Parts that the resumes call "designing", so "being built" overstates them.
 DESIGN_ONLY = re.compile(r"\b(own|separate) (git )?branch\w*|git-(style|based)|retrieval|\brag\b|baselines?\b", re.I)
@@ -109,6 +112,8 @@ class Verifier:
                 return "claim"
             named = {n.lower() for n in PROJECT.findall(plain)}
             about = "orchestrator" in named or (not named and self.topic.lower() == "orchestrator")
+            if "sync" in named and SYNC_DONE.search(plain):
+                return "status"
             if about and (LABELLED_DONE.search(plain) or (FINISHED.search(plain) and not UNDERWAY.search(plain))):
                 return "status"
             if about and UNBUILT.search(plain) and not UNDERWAY.search(plain) and not (self.status_given and ITEM.match(plain)):
@@ -124,7 +129,7 @@ class Verifier:
         """Whether a sentence about Orchestrator says something that its notes do not.
 
         Its notes are short and it is unfinished, so a model tends to fill in likely features."""
-        if sentence.rstrip(" *_\n").endswith(":") and self.project != "Orchestrator":
+        if sentence.rstrip(" *_\n").endswith(":") and self.project != "Orchestrator" and not NAME_ONLY.match(sentence):
             return True  # an aside about Orchestrator needs no feature list
         if re.search(r"\bweb\b", sentence, re.I):
             return True  # it is a desktop app
