@@ -95,4 +95,8 @@ class LLM:
         if ollama:
             return data.get("message", {}).get("content", "")
         choices = data.get("choices") or [{}]
-        return choices[0].get("delta", {}).get("content") or ""
+        content = (choices[0].get("delta") or {}).get("content")
+        if content is None:
+            return ""
+        # Cloudflare sends a token such as "2" as the JSON number 2.
+        return content if isinstance(content, str) else json.dumps(content)

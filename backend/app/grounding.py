@@ -75,6 +75,7 @@ class Verifier:
         self.numbers = numbers_in(context)
         self.tech = tech_in(context)
         self.dropped: list[str] = []
+        self.said: list[set[str]] = []  # the words of each longer sentence so far
         self.status_given = False  # the lead-in above says that what follows is unfinished
 
     def problem(self, sentence: str) -> str:
@@ -100,13 +101,23 @@ class Verifier:
                 return "status"
         return ""
 
+    def repeats(self, sentence: str) -> bool:
+        """Whether this is an earlier sentence again with a word or two changed."""
+        now = set(re.findall(r"[\w-]+", sentence.lower()))
+        if len(now) < 8 or ITEM.match(sentence):
+            return False
+        if any(len(now & before) >= 0.8 * len(now | before) for before in self.said):
+            return True
+        self.said.append(now)
+        return False
+
     def check(self, sentence: str) -> str:
         sentence = MD_LINK.sub(r"\1", redact_phones(sentence))
         indent = len(sentence) - len(sentence.lstrip())
         if self.orphans is not None and (not sentence.strip() or (ITEM.match(sentence) and indent > self.orphans)):
             return ""
         self.orphans = None
-        why = self.problem(sentence)
+        why = self.problem(sentence) or ("repeat" if self.repeats(sentence) else "")
         in_list = ITEM.match(sentence) and not sentence.rstrip(" *_\n").endswith(":")
         if sentence.strip() and not (self.status_given and in_list):
             self.status_given = bool(UNDERWAY.search(sentence))

@@ -83,3 +83,10 @@ def test_orchestrators_planned_features_need_a_status():
 
 def test_placeholder_links_become_plain_text():
     assert Verifier(CONTEXT).check("See [his profile](link here).") == "See his profile."
+
+
+def test_a_sentence_said_again_is_dropped():
+    v = Verifier(CONTEXT)
+    first = "It is specified to have a Python backend that serves models, and an interface. "
+    assert v.check(first.replace("a Python", "a")) and not v.check(first.replace("a Python", "a").replace("specified", "planned"))
+    assert v.dropped == ["repeat"]

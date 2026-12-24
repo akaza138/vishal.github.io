@@ -4,6 +4,7 @@ import pytest
 
 from app.chat import DECLINED
 from app.grounding import UNAVAILABLE
+from app.llm import LLM
 
 ORIGIN = "https://akaza138.github.io"
 
@@ -138,3 +139,10 @@ def test_reindex_needs_the_token(client, make_client):
 
 def test_api_docs_are_not_public(client):
     assert client.get("/docs").status_code == client.get("/openapi.json").status_code == 404
+
+
+def test_number_tokens_are_read_as_text():
+    def text(content):
+        return LLM._text("data: " + json.dumps({"choices": [{"delta": {"content": content}}]}), ollama=False)
+
+    assert [text(c) for c in ("Born ", 2, 0, None)] == ["Born ", "2", "0", ""]
