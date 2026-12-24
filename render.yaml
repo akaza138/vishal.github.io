@@ -16,12 +16,15 @@ services:
         value: 3.12.11
       - key: ASKME_LLM_PROVIDER
         value: openai
-      - key: ASKME_LLM_BASE_URL
-        value: https://api.mistral.ai/v1
-      - key: ASKME_LLM_MODEL
-        value: ministral-8b-latest
-      - key: ASKME_LLM_API_KEY # paste the key when Render asks
+      # Cloudflare Workers AI, free for 10,000 "neurons" a day: about 130 questions with this model.
+      - key: ASKME_LLM_BASE_URL # https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1
         sync: false
+      - key: ASKME_LLM_MODEL
+        value: "@cf/mistralai/mistral-small-3.1-24b-instruct"
+      - key: ASKME_LLM_API_KEY # a Cloudflare "Workers AI" API token
+        sync: false
+      - key: ASKME_GLOBAL_PER_DAY
+        value: "120"
       - key: ASKME_ADMIN_TOKEN
         generateValue: true
       - key: ASKME_CORS_ORIGINS

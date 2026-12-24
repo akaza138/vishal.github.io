@@ -36,13 +36,16 @@ it and set `ASKME_LLM_MODEL=ministral-3:3b`.
 
 GitHub Pages keeps serving the site. The API needs its own host; `render.yaml` sets it up on Render's free plan.
 
-1. **Get a model key.** Create an API key at https://console.mistral.ai.
-   A 512 MB free server cannot run Mistral itself, so the hosted service calls Mistral's API.
-2. **Create the service.** On Render: *New > Blueprint*, pick this repository, and paste the key when it asks
-   for `ASKME_LLM_API_KEY`. The rest is filled in.
+1. **Get a model token.** On Cloudflare's [Workers AI page](https://dash.cloudflare.com/?to=/:account/ai/workers-ai),
+   choose *Use REST API*, create a Workers AI API token, and copy it and the account ID. No card is needed.
+   A 512 MB free server cannot run Mistral itself, so the service calls Mistral Small there. The free allowance
+   covers about 130 questions a day; `ASKME_GLOBAL_PER_DAY` stops at 120, and it never turns into a bill.
+2. **Create the service.** On Render: *New > Blueprint*, pick this repository, and fill in
+   `ASKME_LLM_BASE_URL` (`https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1`) and
+   `ASKME_LLM_API_KEY` (the token). The rest is filled in.
 3. **Check it.** `https://<your-service>.onrender.com/api/health` should show
    `{"status":"ok","index":true,"model":true,"model_error":null}`. `"model":false` means the model
-   refused: `model_error` shows its last HTTP status (401 key, 402 or 429 plan or limit, 404 model name).
+   refused: `model_error` shows its last HTTP status (401 or 403 token, 402 or 429 plan or daily limit, 404 or 410 account ID or model name).
 4. **Switch the chat on.** Put the service's address in `API` at the top of `ask-me.js`, run
    `python backend/stamp.py`, and push. Until `API` is set, the live site shows no chat button.
 

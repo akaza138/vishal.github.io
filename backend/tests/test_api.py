@@ -33,10 +33,10 @@ def test_health_notices_a_key_that_lists_models_but_cannot_answer(client, model)
     llm = client.app.state.llm
     degraded = {"status": "degraded", "index": True, "model": False, "model_error": 429}
     assert client.get("/api/health").json() == degraded
-    llm._failed -= 61  # a minute later it tries a real answer, and is refused again
+    llm._checked = (0.0, False)  # a minute later it tries a real answer, and is refused again
     assert client.get("/api/health").json() == degraded
     model.status = 200
-    llm._failed -= 61
+    llm._checked = (0.0, False)
     assert client.get("/api/health").json() == {"status": "ok", "index": True, "model": True, "model_error": None}
 
 
